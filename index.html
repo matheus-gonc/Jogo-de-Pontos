@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogo de Matrizes e Pontuação</title>
+  <meta name="description" content="Jogo de pontuação com grade 5x6 de símbolos sorteados, em 10 rodadas. Versão web do projeto em Python.">
+  <meta name="theme-color" content="#5B1A2A">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <div class="salao">
+    <header class="topo">
+      <h1 class="marca">Jogo de Matrizes</h1>
+      <p class="contador" id="contador">Rodada <strong id="rodada-atual">0</strong> de 10</p>
+    </header>
+
+    <main class="mesa">
+      <section class="tabuleiro" aria-labelledby="titulo-grade">
+        <h2 id="titulo-grade" class="visualmente-oculto">Grade da rodada</h2>
+        <div class="medalhao">
+          <div class="grade" id="grade" role="grid" aria-label="Grade de 5 linhas e 6 colunas"></div>
+        </div>
+
+        <div class="placar">
+          <div class="placar-numero">
+            <p class="placar-rotulo" id="placar-rotulo">Pontos da rodada</p>
+            <p class="placar-valor" id="placar-valor" aria-describedby="placar-rotulo">0,00</p>
+          </div>
+          <button class="botao-girar" id="botao-girar" type="button">
+            <span class="botao-texto" id="botao-texto">Girar</span>
+          </button>
+        </div>
+        <p class="explicacao" id="explicacao" aria-live="polite">Aperte Girar, Enter ou espaço para sortear a primeira grade.</p>
+      </section>
+
+      <section class="livro" aria-labelledby="titulo-livro">
+        <h2 id="titulo-livro" class="livro-titulo">Tabela de pontos</h2>
+        <div class="tabela-rolagem">
+        <table class="tabela" id="tabela">
+          <caption class="visualmente-oculto">Multiplicadores por quantidade de ocorrências e pontos desta rodada</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="col-simbolo">Símbolo</th>
+              <th scope="col" data-numero>5×</th>
+              <th scope="col" data-numero>6×</th>
+              <th scope="col" data-numero>7+×</th>
+              <th scope="col" data-numero>Qtd</th>
+              <th scope="col" data-numero>Pontos</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo"></tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="5">Soma dos símbolos</th>
+              <td data-numero id="soma">0,00</td>
+            </tr>
+            <tr class="linha-curinga" id="linha-curinga" tabindex="0" data-simbolo="#">
+              <th scope="row" colspan="4">
+                <span class="nome-simbolo"><span id="icone-curinga"></span>Curinga multiplica por 2 × quantidade</span>
+              </th>
+              <td data-numero id="qtd-curinga">0</td>
+              <td data-numero id="mult-curinga">×1</td>
+            </tr>
+            <tr class="linha-total">
+              <th scope="row" colspan="5">Total da rodada</th>
+              <td data-numero id="total-rodada">0,00</td>
+            </tr>
+          </tfoot>
+        </table>
+        </div>
+        <p class="regra">Um símbolo só pontua se aparecer 5 vezes ou mais. Os pontos são a quantidade vezes o multiplicador da coluna. Passe o mouse numa linha para ver onde o símbolo caiu.</p>
+      </section>
+
+      <section class="historico" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico" class="historico-titulo">Rodadas</h2>
+        <p class="historico-total">Total <strong id="total-geral">0,00</strong></p>
+        <ol class="faixas" id="faixas"></ol>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <p>Versão web do projeto em Python de Matheus Gonçalves. As regras são as mesmas de <code>funcoes.py</code>.</p>
+    </footer>
+  </div>
+
+  <script src="js/regras.js"></script>
+  <script src="js/simbolos.js"></script>
+  <script src="js/jogo.js"></script>
+</body>
+</html>
