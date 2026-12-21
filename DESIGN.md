@@ -11,7 +11,7 @@ colors:
 typography:
   display:
     fontFamily: "Shrikhand, Schibsted Grotesk, system-ui, sans-serif"
-    fontSize: "4.4rem"
+    fontSize: "3.8rem"
     fontWeight: 400
     lineHeight: 1
   headline:
@@ -70,7 +70,8 @@ Rejeitado de propósito: o caça-níquel neon roxo com lâmpadas piscando, que �
 **Key Characteristics:**
 - Seis cores de fio, nada fora delas; tons intermediários são misturas (`color-mix`).
 - Motivos SVG planos em duas ou três cores, legíveis pela forma e não só pela cor.
-- Um momento de movimento: as colunas giram e param da esquerda para a direita.
+- Um momento de movimento: as peças rolam em 3D e as colunas param da esquerda para a direita.
+- Relevo é informação: a peça que pontua sobe, o resto desce.
 - Tipografia de letreiro dos anos 70 contra uma grotesca neutra com números tabulares.
 
 ## Colors
@@ -81,6 +82,7 @@ Paleta fechada de seis fios de carpete, quente no chão e fria nos painéis.
 
 ### Secondary
 - **Coral** (#E0674A): o curinga `#`, o multiplicador e o botão "Jogar de novo" no fim do jogo.
+- **Petróleo claro** (#5B867B, petróleo + 35% de creme): Ferradura, Paus e o cabo da Cereja, legíveis sobre o marinho.
 - **Petróleo** (#0E5A5C): treliça do tapete, divisórias da tabela, fundo das faixas do histórico.
 
 ### Neutral
@@ -98,17 +100,17 @@ Paleta fechada de seis fios de carpete, quente no chão e fria nos painéis.
 **Body Font:** Schibsted Grotesk (fonte variável 400–900), neutra, com números tabulares em tabela, placar e histórico.
 
 ### Hierarchy
-- **Display** (400, clamp(2.8rem, 5.2vw, 4.4rem), 1): o placar da rodada e o placar final. Nunca quebra de linha.
+- **Display** (400, clamp(2.2rem, 9.4cqi, 3.8rem), 1): o placar da rodada e o placar final. Nunca quebra de linha.
 - **Marca** (400, clamp(2rem, 4.2vw, 3.4rem), 1): o nome do jogo no topo.
 - **Headline** (400, 1.6rem, 1.1): títulos dos painéis e o rótulo do botão.
 - **Body** (400, 1rem, 1.5, até 62ch): explicação da rodada e textos.
 - **Label** (400, 0.85rem): cabeçalhos da tabela, em caixa normal.
 
 ## Layout
-Três colunas no desktop: medalhão da grade (até 640px), tabela de pontos (flexível, mín. 340px) e histórico (170–210px), com gap de 18–28px e largura máxima de 1400px. De 901 a 1180px, a grade fica à esquerda, com tabela e histórico empilhados à direita. Até 900px, tudo vira uma coluna: grade, placar e botão, tabela, histórico. Até 420px, a tabela mostra só ícone e letra (o nome fica disponível para leitores de tela).
+Três colunas no desktop: medalhão da grade (até 640px), tabela de pontos (flexível, mín. 400px) e histórico (170–210px), com gap de 18–28px e largura máxima de 1400px. De 901 a 1280px, a grade fica à esquerda, com tabela e histórico empilhados à direita. Até 900px, tudo vira uma coluna: grade, placar e botão, tabela, histórico. Até 420px, a tabela mostra só ícone e letra (o nome fica disponível para leitores de tela).
 
 ## Elevation & Depth
-Painéis levantados sobre o carpete com sombra neutra; células com tufo interno.
+Painéis levantados sobre o carpete com sombra neutra. O título fica numa barra lisa do tapete, de ponta a ponta. Na grade, as peças são objetos 3D (three.js) e a altura tem significado, em tamanhos de peça: apagada −0,12, repouso 0, curinga 0,2, pontuou 0,42, isolada 0,5. A sombra de cada peça se afasta conforme ela sobe.
 
 **Shadow Vocabulary**
 - `0 18px 40px -12px rgb(0 0 0 / 0.5)`: painéis sobre o carpete.
@@ -119,13 +121,26 @@ Painéis levantados sobre o carpete com sombra neutra; células com tufo interno
 Cantos arredondados em degraus de hierarquia: célula 14px, painel 22px, medalhão 28px, botão e contador em pílula. Bordas de 3px em ouro nos painéis; o medalhão tem um anel interno em petróleo.
 
 ## Components
-**Botão Girar.** Pílula ouro com texto marinho em Shrikhand e uma base mais escura (sombra interna inferior). Hover clareia para creme; active desce 2px; disabled mistura ouro com marinho. No fim do jogo vira coral com o rótulo "Jogar de novo".
+**Botão Girar.** Pílula ouro com texto marinho em Shrikhand e uma base mais escura (sombra interna inferior). Hover clareia para creme; active encolhe para 0,97. Nunca fica desabilitado: durante o giro o rótulo é "Parar" e adianta o resultado. No fim do jogo vira coral com o rótulo "Jogar de novo". Os três rótulos ocupam a mesma célula, então o tamanho não muda.
 
-**Célula (motivo do tapete).** Quadrado de tufo marinho com o motivo SVG a 72%. Estados: vazia (losango ouro apagado), rolando (desfoque leve), parou (assenta com um quique curto), pontuou (anel ouro, levantada 2px), curinga (anel coral), isolada (anel creme quando a linha da tabela está em foco), resto apagado a 40% ou 14%.
+**Peça 3D.** Corpo arredondado com aro na cor do estado (petróleo, ouro, coral, creme) e face tufada com o motivo. Só é redesenhada quando algo muda.
+
+**Célula em HTML.** Fica sob as peças para mouse e leitores de tela, e aparece quando não há WebGL. Quadrado de tufo marinho com o motivo SVG a 72%. Estados: vazia (losango ouro apagado), rolando (desfoque leve), parou (assenta com um quique curto), pontuou (anel ouro, levantada 2px), curinga (anel coral), isolada (anel creme quando a linha da tabela está em foco), resto apagado a 40% ou 14%.
 
 **Tabela de pontos.** Linhas focáveis; o multiplicador da faixa ativa vira um bloco ouro com texto marinho; quantidade e pontos acendem em ouro quando a linha pontua.
 
 **Faixas do histórico.** Dez faixas que sobem da rodada 1 até a 10, preenchidas em vinho na proporção da maior rodada; a rodada mais recente ganha anel ouro.
+
+## Motion
+Uma rodada é uma única linha do tempo GSAP, em ordem de causa e efeito:
+1. **Giro** (cerca de 1,6s): colunas param a cada 0,13s, `power2.out`, com assentamento curto.
+2. **Pontos**: cada símbolo que pontuou sobe junto com a sua linha da tabela enquanto a soma cresce, um a cada 0,22s, `back.out(1.6)`.
+3. **Curinga**: só depois as peças `#` sobem, o `×N` aparece e o placar vai da soma ao total.
+4. **Fim de jogo**: uma onda sai do centro do tabuleiro enquanto o placar conta até o total. É o único floreio.
+
+**The Never Wait Rule.** O resultado é decidido e guardado no clique; a animação só o mostra. Apertar o botão durante o giro acelera, e durante a contagem conclui e já gira de novo.
+
+Com `prefers-reduced-motion`, o resultado aparece direto; só cor e opacidade mudam.
 
 ## Do's and Don'ts
 ### Do:

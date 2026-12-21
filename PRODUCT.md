@@ -1,58 +1,58 @@
-# Product
+# Produto
 
 <!-- impeccable:product-schema 1 -->
 
-## Platform
+## Plataforma
 
 web
 
-## Stack
+## Tecnologias
 
-Static HTML, CSS and vanilla JavaScript. No framework, no build step. Opens by double-clicking `index.html` and runs on GitHub Pages. (Confirmed by the user.)
+HTML, CSS e JavaScript puros, estáticos. Sem framework e sem etapa de build. Abre com dois cliques em `index.html` e roda no GitHub Pages. (Confirmado pelo usuário.) GSAP e three.js ficam copiados em `vendor/`, sem CDN.
 
-## Users
+## Usuários
 
-Primary: the author (a Python/programming student) and people who visit the repository or portfolio to see the project. Situation: casual play in a desktop or phone browser, a few minutes per session. Job: play 10 rounds, understand why each round scored what it scored, and see the final score.
+Principal: o autor (estudante de Python/programação) e quem visita o repositório ou o portfólio para ver o projeto. Situação: jogo casual no navegador do computador ou do celular, alguns minutos por sessão. Tarefa: jogar 10 rodadas, entender por que cada rodada pontuou o que pontuou e ver a pontuação final.
 
-## Product Purpose
+## Propósito do produto
 
-A browser version of "Jogo de Matrizes e Pontuação", a study project originally written in Python to practice logic and data structures (dicts, lists, matrices). The web version makes the same game visual, with a casino theme, while keeping the rules identical to the Python original. Success: the game is fun to watch, every score is explainable on screen, and the rules match `funcoes.py`.
+Uma versão para navegador do "Jogo de Matrizes e Pontuação", projeto de estudo escrito originalmente em Python para praticar lógica e estruturas de dados (dicionários, listas, matrizes). A versão web torna o mesmo jogo visual, com tema de cassino, mantendo as regras idênticas às do original em Python. Sucesso: o jogo é divertido de assistir, toda pontuação se explica na tela e as regras batem com `funcoes.py`.
 
-## Positioning
+## Posicionamento
 
-Not a real-money or betting product. There is no balance, no bet, no purchase. It is a score game: a 5x6 grid is drawn at random, symbol frequencies are counted, and points follow a fixed table. The scoring logic (counting occurrences across the whole grid, not paylines) is the distinctive mechanism.
+Não é um produto de apostas nem envolve dinheiro real. Não há saldo, aposta nem compra. É um jogo de pontuação: uma grade 5x6 é sorteada, a frequência dos símbolos é contada e os pontos seguem uma tabela fixa. O mecanismo que o distingue é a lógica de pontuação, que conta ocorrências na grade inteira, e não linhas de pagamento.
 
-## Operating Context
+## Contexto de uso
 
-Played alone in a browser. Rounds advance by button, Enter or Space. The Python version (`main.py`, `funcoes.py`) stays in the repo as the reference implementation of the rules.
+Jogado por uma pessoa, no navegador. As rodadas avançam pelo botão, por Enter ou por espaço. A versão em Python (`main.py`, `funcoes.py`) permanece no repositório como implementação de referência das regras.
 
-## Capabilities and Constraints
+## Capacidades e restrições
 
-- Grid: 5 rows x 6 columns, each cell drawn uniformly from 10 symbols: letters A-I and `#`.
-- Scoring per letter: needs at least 5 occurrences. 5 -> count x mult5, 6 -> count x mult6, 7+ -> count x mult7.
-- Multiplier table (5 / 6 / 7+): I 0.25/0.75/2; H 0.4/0.9/4; G 0.5/1/5; F 0.8/1.2/8; E 1/1.5/10; D 1.5/2/12; C 2/5/15; B 2.5/10/25; A 10/25/50.
-- `#` has no own value. If it appears n > 0 times, round total x (2 x n). Otherwise x1.
-- 10 rounds per game; final score = sum of round scores.
-- Letters are shown as casino symbols (authored SVG, no emoji); the paytable keeps the original letter visible.
-- Required: highlight the scoring symbols and the `#` multiplier each round, round history, final screen, "Jogar de novo".
-- No sound in this version.
-- All copy in Brazilian Portuguese.
+- Grade: 5 linhas x 6 colunas, com cada célula sorteada uniformemente entre 10 símbolos: as letras A a I e `#`.
+- Pontuação por letra: exige pelo menos 5 ocorrências. 5 -> quantidade x mult5, 6 -> quantidade x mult6, 7 ou mais -> quantidade x mult7.
+- Tabela de multiplicadores (5 / 6 / 7+): I 0,25/0,75/2; H 0,4/0,9/4; G 0,5/1/5; F 0,8/1,2/8; E 1/1,5/10; D 1,5/2/12; C 2/5/15; B 2,5/10/25; A 10/25/50.
+- `#` não tem valor próprio. Se aparecer n > 0 vezes, o total da rodada é multiplicado por (2 x n). Caso contrário, x1.
+- 10 rodadas por jogo; pontuação final = soma das pontuações das rodadas.
+- As letras aparecem como símbolos de cassino (SVG autoral, sem emoji); a tabela de pontos mantém a letra original visível.
+- Obrigatório: destacar a cada rodada os símbolos que pontuaram e o multiplicador `#`, histórico de rodadas, tela final e "Jogar de novo".
+- Sem som nesta versão.
+- Todos os textos em português do Brasil.
 
-## Brand Commitments
+## Compromissos de marca
 
-Project name: "Jogo de Matrizes e Pontuação" (author: Matheus Gonçalves). Casino theme, modern look (user request).
+Nome do projeto: "Jogo de Matrizes e Pontuação" (autor: Matheus Gonçalves). Tema de cassino, visual moderno (pedido do usuário).
 
-## Evidence on Hand
+## Material disponível
 
-No images, logos or fonts supplied. All visual assets are authored. No testimonials, stats or claims exist; none may be invented.
+Nenhuma imagem, logotipo ou fonte foi fornecida. Todos os recursos visuais são autorais. Não existem depoimentos, estatísticas nem alegações, e nada disso pode ser inventado.
 
-## Product Principles
+## Princípios do produto
 
-1. Rules identical to the Python original; the web version is a faithful port.
-2. Every score is explainable on screen: which symbols counted, how many, which multiplier.
-3. Casino spectacle without gambling mechanics: no money, no bets.
-4. Works offline from a single folder.
+1. Regras idênticas às do original em Python; a versão web é um port fiel.
+2. Toda pontuação se explica na tela: quais símbolos contaram, quantos e com qual multiplicador.
+3. Espetáculo de cassino sem mecânica de aposta: sem dinheiro, sem apostas.
+4. Funciona offline a partir de uma única pasta.
 
-## Accessibility & Inclusion
+## Acessibilidade e inclusão
 
-Keyboard playable (Enter/Space), visible focus, reduced motion respected, symbols distinguishable by shape and not only by color.
+Jogável pelo teclado (Enter/espaço), foco visível, movimento reduzido respeitado, símbolos distinguíveis pela forma e não só pela cor.

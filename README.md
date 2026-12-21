@@ -62,7 +62,7 @@ Esta branch traz uma versão do jogo para o navegador, com visual de carpete de 
 
 **Como abrir:** dê dois cliques em `index.html`. Não precisa instalar nada nem rodar servidor. A página também funciona no GitHub Pages.
 
-**Como jogar:** aperte **Girar** (ou Enter / espaço). As colunas giram e param da esquerda para a direita. Os símbolos que pontuaram acendem em dourado, os `#` ganham um anel coral e a tabela mostra a conta da rodada: quantidade × multiplicador, a soma e o multiplicador do curinga. Passe o mouse (ou navegue com Tab) numa linha da tabela para ver onde aquele símbolo caiu na grade. No fim das 10 rodadas aparece a pontuação final e o botão **Jogar de novo**.
+**Como jogar:** aperte **Girar** (ou Enter / espaço). As peças rolam em 3D e as colunas param da esquerda para a direita; apertar **Parar** durante o giro adianta o resultado. Os símbolos que pontuaram sobem com a borda dourada, os `#` ficam com a borda coral e a tabela mostra a conta da rodada: quantidade × multiplicador, a soma e o multiplicador do curinga. Aponte ou toque numa linha da tabela (ou navegue com Tab) para ver onde aquele símbolo caiu na grade; apontar para uma peça mostra a linha dela na tabela. No fim das 10 rodadas aparece a pontuação final e o botão **Jogar de novo**.
 
 **Símbolos:** cada letra virou um desenho, e a letra original continua visível na tabela.
 
@@ -79,11 +79,13 @@ Esta branch traz uma versão do jogo para o navegador, com visual de carpete de 
 * `css/estilo.css`: visual (paleta de seis cores, layout responsivo, animações).
 * `js/regras.js`: port de `funcoes.py` para JavaScript (`gerarMatriz`, `contarOcorrencias`, `calcularPontuacaoRodada`), com a mesma tabela e a mesma ordem de símbolos.
 * `js/simbolos.js`: desenhos SVG de cada símbolo.
-* `js/jogo.js`: interface (sorteio animado, tabela, histórico e tela final).
+* `js/jogo.js`: interface e sequência de cada rodada, animada com GSAP (sorteio, contagem, tabela, histórico e tela final).
+* `js/tabuleiro3d.js`: peças em relevo com three.js. Sem WebGL, o jogo usa a grade em HTML.
+* `vendor/`: cópias locais de GSAP e three.js, para funcionar sem internet (detalhes em `vendor/LEIAME.md`).
 * `assets/`: estampa do carpete e fontes (Shrikhand e Schibsted Grotesk, licença SIL OFL em `assets/fonts/OFL.txt`).
 * `PRODUCT.md` e `DESIGN.md`: decisões de produto e o sistema visual.
 
-O cálculo em JavaScript foi conferido contra o `funcoes.py` original em 3.000 grades sorteadas, com resultado idêntico em todas.
+O cálculo em JavaScript foi conferido contra o `funcoes.py` original em 20.000 grades sorteadas, com resultado idêntico em todas.
 
 ## 👤 Autor
 Desenvolvido por **Matheus Gonçalves** como um projeto de estudo de modelagem e lógica de programação em Python.

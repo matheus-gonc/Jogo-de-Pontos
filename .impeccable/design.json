@@ -1,11 +1,12 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T12:10:00-03:00",
+  "generatedAt": "2026-12-21T18:58:28-03:00",
   "title": "Design System: Jogo de Matrizes",
   "extensions": {
     "colorMeta": {
       "vinho": { "role": "neutral", "displayName": "Vinho", "canonical": "#5B1A2A", "tonalRamp": ["#2a0c13", "#3f121d", "#5B1A2A", "#76283a", "#93404f", "#b26470", "#d1979e", "#eeccd0"] },
       "petroleo": { "role": "secondary", "displayName": "Petróleo", "canonical": "#0E5A5C", "tonalRamp": ["#06292a", "#0a3f40", "#0E5A5C", "#1b7577", "#3a9193", "#66adaf", "#9dcacb", "#d3e7e7"] },
+      "petroleo-claro": { "role": "secondary", "displayName": "Petróleo claro", "canonical": "#5B867B", "tonalRamp": ["#1b2b27", "#2c443e", "#436359", "#5B867B", "#7ba297", "#9fbdb4", "#c5d8d2", "#e6efec"] },
       "ouro": { "role": "primary", "displayName": "Ouro de fio", "canonical": "#D9A82E", "tonalRamp": ["#3f2f08", "#6a4f10", "#987219", "#c39324", "#D9A82E", "#e5c062", "#efd89a", "#f8eed3"] },
       "coral": { "role": "secondary", "displayName": "Coral", "canonical": "#E0674A", "tonalRamp": ["#43170d", "#6e2717", "#9d3a23", "#c95033", "#E0674A", "#e98b74", "#f2b4a4", "#fadcd4"] },
       "marinho": { "role": "neutral", "displayName": "Marinho", "canonical": "#1C2340", "tonalRamp": ["#0e1120", "#1C2340", "#2a3359", "#3d4774", "#58628f", "#7f88ab", "#adb3c9", "#dcdfe8"] },
@@ -19,15 +20,20 @@
     },
     "shadows": [
       { "name": "painel", "value": "0 18px 40px -12px rgb(0 0 0 / 0.5)", "purpose": "Painéis levantados sobre o carpete." },
-      { "name": "tufo", "value": "inset 0 -4px 0 rgb(0 0 0 / 0.28), inset 0 2px 0 rgb(233 217 181 / 0.1)", "purpose": "Volume de tufo da célula." },
-      { "name": "pontuou", "value": "inset 0 0 0 3px #D9A82E, 0 6px 14px -6px rgb(0 0 0 / 0.6)", "purpose": "Célula que pontuou." }
+      { "name": "tufo", "value": "inset 0 -4px 0 rgb(0 0 0 / 0.28), inset 0 2px 0 rgb(233 217 181 / 0.1)", "purpose": "Volume de tufo da célula em HTML (sem WebGL)." },
+      { "name": "pontuou", "value": "inset 0 0 0 3px #D9A82E, 0 6px 14px -6px rgb(0 0 0 / 0.6)", "purpose": "Célula em HTML que pontuou (sem WebGL)." }
     ],
     "motion": [
-      { "name": "saida", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Transições de estado e assentamento das células." },
-      { "name": "rolo", "value": "troca a cada 65ms; coluna j para em 520 + 150*j ms", "purpose": "Sorteio das colunas da esquerda para a direita." }
+      { "name": "saida", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Transições de estado em CSS." },
+      { "name": "giro", "value": "GSAP power2.out; coluna j dura 0.72 + 0.13*j s, linha i atrasa 0.025*i s; assenta em 0.16s sine.inOut", "purpose": "Peças 3D rolam e param da esquerda para a direita. Apertar Parar acelera 6x." },
+      { "name": "pontuar", "value": "GSAP back.out(1.6), 0.34s, um símbolo a cada 0.22s", "purpose": "A peça que pontua sobe junto com a sua linha da tabela, enquanto a soma cresce." },
+      { "name": "curinga", "value": "GSAP back.out(1.6), 0.34s, depois de todos os símbolos", "purpose": "O # sobe, o ×N aparece e o placar vai da soma ao total." },
+      { "name": "onda", "value": "GSAP power2.out, 0.24s ida e volta, atraso de 0.07s por célula de distância do centro", "purpose": "Fim de jogo. Único floreio." },
+      { "name": "altura", "value": "apagada -0.12; repouso 0; curinga 0.2; pontuou 0.42; isolada 0.5 (em tamanhos de peça)", "purpose": "Altura das peças 3D por estado: relevo é informação." },
+      { "name": "rolo-html", "value": "troca a cada 65ms; coluna j para em 520 + 150*j ms", "purpose": "Sorteio da grade em HTML, quando não há WebGL." }
     ],
     "breakpoints": [
-      { "name": "duas-colunas", "value": "901px–1180px" },
+      { "name": "duas-colunas", "value": "901px–1280px" },
       { "name": "uma-coluna", "value": "900px" },
       { "name": "tabela-compacta", "value": "420px" },
       { "name": "minimo", "value": "360px" }
@@ -38,9 +44,9 @@
       "name": "Botão Girar",
       "kind": "button",
       "refersTo": "botao-girar",
-      "description": "Ação principal: sorteia a rodada.",
+      "description": "Ação principal: sorteia a rodada. Durante o giro o rótulo é Parar e adianta o resultado; nunca fica desabilitado.",
       "html": "<button class=\"ds-girar\">Girar</button>",
-      "css": ".ds-girar { font-family: Shrikhand, sans-serif; font-size: 1.8rem; line-height: 1; color: #1C2340; background: #D9A82E; border: 0; border-radius: 999px; padding: 0.66em 1.15em 0.74em; cursor: pointer; box-shadow: inset 0 -5px 0 #a8772c, 0 10px 22px -8px rgb(0 0 0 / 0.55); } .ds-girar:hover { background: #dcb558; } .ds-girar:active { transform: translateY(2px); } .ds-girar:focus-visible { outline: 3px solid #E9D9B5; outline-offset: 4px; }"
+      "css": ".ds-girar { font-family: Shrikhand, sans-serif; font-size: 1.6rem; line-height: 1; color: #1C2340; background: #D9A82E; border: 0; border-radius: 999px; padding: 0.66em 1.15em 0.74em; cursor: pointer; box-shadow: inset 0 -5px 0 #a8772c, 0 10px 22px -8px rgb(0 0 0 / 0.55); } .ds-girar:hover { background: #dcb558; } .ds-girar:active { transform: scale(0.97); } .ds-girar:focus-visible { outline: 3px solid #E9D9B5; outline-offset: 4px; }"
     },
     {
       "name": "Botão Jogar de novo",
@@ -48,13 +54,13 @@
       "refersTo": "botao-girar-fim",
       "description": "Mesmo botão no fim do jogo, em coral.",
       "html": "<button class=\"ds-novo\">Jogar de novo</button>",
-      "css": ".ds-novo { font-family: Shrikhand, sans-serif; font-size: 1.8rem; line-height: 1; color: #1C2340; background: #E0674A; border: 0; border-radius: 999px; padding: 0.66em 1.15em 0.74em; cursor: pointer; } .ds-novo:hover { background: #e27f66; } .ds-novo:focus-visible { outline: 3px solid #E9D9B5; outline-offset: 4px; }"
+      "css": ".ds-novo { font-family: Shrikhand, sans-serif; font-size: 1.6rem; line-height: 1; color: #1C2340; background: #E0674A; border: 0; border-radius: 999px; padding: 0.66em 1.15em 0.74em; cursor: pointer; box-shadow: inset 0 -5px 0 #b85041, 0 10px 22px -8px rgb(0 0 0 / 0.55); } .ds-novo:hover { background: #e27f66; } .ds-novo:active { transform: scale(0.97); } .ds-novo:focus-visible { outline: 3px solid #E9D9B5; outline-offset: 4px; }"
     },
     {
       "name": "Célula que pontuou",
       "kind": "custom",
       "refersTo": "celula",
-      "description": "Motivo do tapete aceso em ouro.",
+      "description": "Versão em HTML, usada sem WebGL. Com WebGL, é uma peça 3D (js/tabuleiro3d.js) de aro ouro, face tufada e altura 0,42.",
       "html": "<div class=\"ds-celula\"><svg viewBox=\"0 0 64 64\" width=\"46\" height=\"46\"><path d=\"M32 9c-2.5 0-4 1.6-4 3.6C19.5 14.8 15 22 15 32v9l-5 6h44l-5-6v-9c0-10-4.5-17.2-13-19.4C36 10.6 34.5 9 32 9z\" fill=\"#D9A82E\"/><circle cx=\"32\" cy=\"52\" r=\"4.5\" fill=\"#E0674A\"/></svg></div>",
       "css": ".ds-celula { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 14px; background: #1C2340; box-shadow: inset 0 0 0 3px #D9A82E, 0 6px 14px -6px rgb(0 0 0 / 0.6); }"
     },
@@ -80,12 +86,14 @@
     "keyCharacteristics": [
       "Seis cores de fio, nada fora delas; tons intermediários são misturas (`color-mix`).",
       "Motivos SVG planos em duas ou três cores, legíveis pela forma e não só pela cor.",
-      "Um momento de movimento: as colunas giram e param da esquerda para a direita.",
+      "Um momento de movimento: as peças rolam em 3D e as colunas param da esquerda para a direita.",
+      "Relevo é informação: a peça que pontua sobe, o resto desce.",
       "Tipografia de letreiro dos anos 70 contra uma grotesca neutra com números tabulares."
     ],
     "rules": [
       { "name": "The Six Yarns Rule", "body": "Toda cor da página vem dos seis fios ou de uma mistura entre eles. Sombras usam preto translúcido neutro, nunca uma cor.", "section": "colors" },
-      { "name": "The Gold Means Points Rule", "body": "Ouro sólido em célula ou na tabela significa pontuação. Não use ouro como decoração dentro dos painéis.", "section": "colors" }
+      { "name": "The Gold Means Points Rule", "body": "Ouro sólido em célula ou na tabela significa pontuação. Não use ouro como decoração dentro dos painéis.", "section": "colors" },
+      { "name": "The Never Wait Rule", "body": "O resultado é decidido e guardado no clique; a animação só o mostra. Apertar o botão durante o giro acelera, e durante a contagem conclui e já gira de novo.", "section": "motion" }
     ],
     "dos": [
       "Do desenhar todo símbolo novo como SVG plano usando só os seis fios (#5B1A2A, #0E5A5C, #D9A82E, #E0674A, #1C2340, #E9D9B5).",

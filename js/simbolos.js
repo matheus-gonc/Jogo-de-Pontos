@@ -4,6 +4,7 @@
 const FIO = {
   vinho: '#5B1A2A',
   petroleo: '#0E5A5C',
+  petroleoClaro: '#5B867B', // petróleo + 35% de creme: legível sobre o marinho
   ouro: '#D9A82E',
   coral: '#E0674A',
   marinho: '#1C2340',
@@ -36,7 +37,7 @@ const SIMBOLOS = {
   D: {
     nome: 'Ferradura',
     svg: `
-      <path d="M18 52V30a14 14 0 0 1 28 0v22" fill="none" stroke="${FIO.petroleo}" stroke-width="10"/>
+      <path d="M18 52V30a14 14 0 0 1 28 0v22" fill="none" stroke="${FIO.petroleoClaro}" stroke-width="10"/>
       <path d="M18 52V30a14 14 0 0 1 28 0v22" fill="none" stroke="${FIO.creme}" stroke-width="2" stroke-dasharray="3 7"/>
       <rect x="11" y="50" width="14" height="5" rx="1.5" fill="${FIO.ouro}"/>
       <rect x="39" y="50" width="14" height="5" rx="1.5" fill="${FIO.ouro}"/>`,
@@ -51,8 +52,8 @@ const SIMBOLOS = {
   F: {
     nome: 'Cereja',
     svg: `
-      <path d="M22 38c2-12 8-20 18-25M42 39c-2-10-2-18-2-26" fill="none" stroke="${FIO.petroleo}" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M40 13c6-4 12-3 15 1-5 4-11 4-15-1z" fill="${FIO.petroleo}"/>
+      <path d="M22 38c2-12 8-20 18-25M42 39c-2-10-2-18-2-26" fill="none" stroke="${FIO.petroleoClaro}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M40 13c6-4 12-3 15 1-5 4-11 4-15-1z" fill="${FIO.petroleoClaro}"/>
       <circle cx="21" cy="45" r="10" fill="${FIO.coral}"/>
       <circle cx="43" cy="46" r="10" fill="${FIO.coral}"/>
       <circle cx="17" cy="41" r="2.5" fill="${FIO.creme}"/>
@@ -71,10 +72,10 @@ const SIMBOLOS = {
   I: {
     nome: 'Paus',
     svg: `
-      <circle cx="32" cy="20" r="10" fill="${FIO.petroleo}"/>
-      <circle cx="20" cy="35" r="10" fill="${FIO.petroleo}"/>
-      <circle cx="44" cy="35" r="10" fill="${FIO.petroleo}"/>
-      <path d="M29.5 34L25 55h14l-4.5-21z" fill="${FIO.petroleo}"/>
+      <circle cx="32" cy="20" r="10" fill="${FIO.petroleoClaro}"/>
+      <circle cx="20" cy="35" r="10" fill="${FIO.petroleoClaro}"/>
+      <circle cx="44" cy="35" r="10" fill="${FIO.petroleoClaro}"/>
+      <path d="M29.5 34L25 55h14l-4.5-21z" fill="${FIO.petroleoClaro}"/>
       <circle cx="32" cy="20" r="10" fill="none" stroke="${FIO.creme}" stroke-width="1.5" stroke-dasharray="2 4"/>`,
   },
   '#': {

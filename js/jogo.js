@@ -10,7 +10,9 @@ const el = {
   placarRotulo: document.getElementById('placar-rotulo'),
   placarValor: document.getElementById('placar-valor'),
   botao: document.getElementById('botao-girar'),
-  botaoTexto: document.getElementById('botao-texto'),
+  botaoRotulos: document.getElementById('botao-rotulos'),
+  medalhao: document.getElementById('medalhao'),
+  placarMult: document.getElementById('placar-mult'),
   explicacao: document.getElementById('explicacao'),
   tabelaCorpo: document.getElementById('tabela-corpo'),
   soma: document.getElementById('soma'),
@@ -26,9 +28,15 @@ const el = {
 const estado = {
   rodada: 0,
   pontos: [],
-  girando: false,
+  // 'parado', 'girando' ou 'resolvendo'. Só descreve a animação em curso:
+  // os pontos já estão decididos e guardados assim que o botão é apertado.
+  fase: 'parado',
   celulas: [],
 };
+
+let relevo = null; // tabuleiro 3D, quando o navegador permite
+let regencia = null; // linha do tempo da rodada atual (GSAP)
+const placar = { valor: 0 };
 
 // ---------- Montagem inicial ----------
 
@@ -43,7 +51,7 @@ function montarGrade() {
     for (let j = 0; j < COLUNAS; j++) {
       const celula = document.createElement('div');
       celula.className = 'celula vazia';
-      celula.setAttribute('role', 'gridcell');
+      celula.setAttribute('role', 'cell');
       celula.setAttribute('aria-label', 'Vazia');
       celula.style.setProperty('--coluna', j);
       linha.appendChild(celula);
@@ -86,6 +94,19 @@ function montarHistorico() {
   }
 }
 
+function esvaziarGrade() {
+  estado.celulas.flat().forEach((celula) => {
+    celula.className = 'celula vazia';
+    celula.innerHTML = '';
+    celula.setAttribute('aria-label', 'Vazia');
+    delete celula.dataset.simbolo;
+  });
+  if (relevo) {
+    relevo.pintar(null);
+    animarRelevo(() => 'repouso');
+  }
+}
+
 // ---------- Desenho de uma célula ----------
 
 function pintarCelula(celula, simbolo) {
@@ -98,120 +119,184 @@ function simboloAleatorio() {
   return LISTA_DE_SIMBOLOS[Math.floor(Math.random() * LISTA_DE_SIMBOLOS.length)];
 }
 
+// ---------- Botão ----------
+
+function rotularBotao(nome) {
+  for (const rotulo of el.botaoRotulos.children) {
+    const ativo = rotulo.dataset.rotulo === nome;
+    rotulo.classList.toggle('ativo', ativo);
+    if (ativo) rotulo.removeAttribute('aria-hidden');
+    else rotulo.setAttribute('aria-hidden', 'true');
+  }
+}
+
 // ---------- Sorteio ----------
 
 function girar() {
-  if (estado.girando) return;
+  // Apertar durante o giro faz as colunas pararem logo.
+  if (estado.fase === 'girando') {
+    regencia.timeScale(6);
+    return;
+  }
+  // Apertar durante a contagem mostra o resultado e já segue o jogo.
+  if (estado.fase === 'resolvendo') {
+    const eraUltima = estado.rodada >= TOTAL_RODADAS;
+    regencia.progress(1);
+    if (eraUltima) return;
+  }
   if (estado.rodada >= TOTAL_RODADAS) {
     reiniciar();
     return;
   }
 
-  estado.girando = true;
+  soltar();
+  estado.fase = 'girando';
   estado.rodada += 1;
-  el.botao.disabled = true;
   el.rodadaAtual.textContent = estado.rodada;
   el.grade.classList.remove('resolvida');
-  el.grade.classList.add('girando');
   limparDestaques();
+  rotularBotao('parar');
+  el.placarMult.textContent = '';
 
   const matriz = gerarMatriz();
+  const resultado = calcularPontuacaoRodada(contarOcorrencias(matriz));
+  estado.pontos.push(resultado.total);
 
-  if (reduzirMovimento.matches) {
-    matriz.forEach((linha, i) => linha.forEach((s, j) => pintarCelula(estado.celulas[i][j], s)));
-    resolverRodada(matriz);
-    return;
-  }
+  regencia = relevo ? relevo.sortear(matriz) : sortearNoHtml(matriz);
+  regencia.eventCallback('onComplete', () => resolverRodada(matriz, resultado));
+  if (reduzirMovimento.matches) regencia.progress(1);
+}
 
-  // Cada coluna gira como um rolo e para da esquerda para a direita.
-  const inicio = performance.now();
-  const paradaDaColuna = (j) => 520 + j * 150;
-  const paradas = new Array(COLUNAS).fill(false);
-  let ultimoTroco = 0;
-
-  function quadro(agora) {
-    const decorrido = agora - inicio;
-    const trocar = agora - ultimoTroco > 65;
-    if (trocar) ultimoTroco = agora;
-
-    for (let j = 0; j < COLUNAS; j++) {
-      if (paradas[j]) continue;
-      if (decorrido >= paradaDaColuna(j)) {
-        paradas[j] = true;
-        for (let i = 0; i < LINHAS; i++) {
-          const celula = estado.celulas[i][j];
-          pintarCelula(celula, matriz[i][j]);
-          celula.classList.remove('rolando', 'vazia');
-          celula.classList.add('parou');
-        }
-      } else if (trocar) {
-        for (let i = 0; i < LINHAS; i++) {
-          const celula = estado.celulas[i][j];
+// Plano B sem WebGL: as células trocam de motivo e param coluna por coluna.
+function sortearNoHtml(matriz) {
+  const tl = gsap.timeline();
+  for (let j = 0; j < COLUNAS; j++) {
+    const coluna = estado.celulas.map((linha) => linha[j]);
+    const duracao = 0.52 + j * 0.15;
+    const troca = { n: 0 };
+    let ultima = -1;
+    tl.to(troca, {
+      n: Math.floor(duracao / 0.065),
+      duration: duracao,
+      ease: 'none',
+      onUpdate() {
+        const n = Math.floor(troca.n);
+        if (n === ultima) return;
+        ultima = n;
+        coluna.forEach((celula) => {
           celula.classList.add('rolando');
           celula.classList.remove('vazia', 'parou');
           pintarCelula(celula, simboloAleatorio());
-        }
-      }
-    }
-
-    if (paradas.every(Boolean)) {
-      setTimeout(() => resolverRodada(matriz), 220);
-    } else {
-      requestAnimationFrame(quadro);
-    }
+        });
+      },
+      onComplete() {
+        coluna.forEach((celula, i) => {
+          pintarCelula(celula, matriz[i][j]);
+          celula.classList.remove('rolando');
+          celula.classList.add('parou');
+        });
+      },
+    }, 0);
   }
-  requestAnimationFrame(quadro);
+  return tl;
 }
 
-function resolverRodada(matriz) {
-  const contagem = contarOcorrencias(matriz);
-  const resultado = calcularPontuacaoRodada(contagem);
-  const pontuaram = new Set(resultado.porLetra.filter((x) => x.faixa).map((x) => x.letra));
+// ---------- Resultado ----------
 
-  // Destaque na grade.
-  estado.celulas.flat().forEach((celula) => {
+function estadoDaPeca(simbolo, pontuaram) {
+  if (pontuaram.has(simbolo)) return 'pontuou';
+  return simbolo === '#' ? 'curinga' : 'apagada';
+}
+
+// Causa e efeito: cada símbolo que pontua sobe junto com a sua linha da tabela,
+// a soma cresce, e só então o curinga entra e multiplica.
+function resolverRodada(matriz, resultado) {
+  estado.fase = 'resolvendo';
+  const vencedores = resultado.porLetra.filter((x) => x.faixa);
+  const pontuaram = new Set(vencedores.map((x) => x.letra));
+  const multiplica = resultado.curingas > 0 && resultado.soma > 0;
+
+  estado.celulas.forEach((linha, i) => linha.forEach((celula, j) => {
+    const s = matriz[i][j];
+    if (celula.dataset.simbolo !== s) pintarCelula(celula, s);
     celula.classList.remove('rolando', 'parou', 'vazia');
-    const s = celula.dataset.simbolo;
     celula.classList.toggle('pontuou', pontuaram.has(s));
     celula.classList.toggle('curinga', s === '#');
-  });
-  el.grade.classList.remove('girando');
+  }));
   el.grade.classList.add('resolvida');
 
-  atualizarTabela(contagem, resultado);
-
-  estado.pontos.push(resultado.total);
-  el.placarValor.textContent = formatoPontos.format(resultado.total);
-  el.placarValor.classList.toggle('zerado', resultado.total === 0);
+  escreverTabela(resultado);
   el.placarRotulo.textContent = `Pontos da rodada ${estado.rodada}`;
-  atualizarHistorico();
   el.explicacao.textContent = explicar(resultado);
+  rotularBotao(estado.rodada >= TOTAL_RODADAS ? 'novo' : 'girar');
 
-  if (estado.rodada >= TOTAL_RODADAS) {
-    finalizarJogo();
-  } else {
-    el.botaoTexto.textContent = 'Girar';
+  const tl = gsap.timeline({ onComplete: () => { estado.fase = 'parado'; ativarRelevo(); } });
+  regencia = tl;
+
+  if (relevo) relevo.mudar(tl, (p) => !pontuaram.has(p.simbolo) && (p.simbolo !== '#' || !multiplica), (p) => estadoDaPeca(p.simbolo, pontuaram));
+
+  // O placar parte do zero a cada rodada.
+  placar.valor = 0;
+  mostrarPlacar();
+  el.placarValor.classList.toggle('zerado', resultado.total === 0);
+
+  let agora = 0.04;
+  let parcial = 0;
+  for (const item of vencedores) {
+    parcial += item.pontos;
+    if (relevo) relevo.mudar(tl, (p) => p.simbolo === item.letra, 'pontuou', { em: agora, duracao: 0.34, intervalo: 0.018, curva: 'back.out(1.6)' });
+    tl.call(acenderLinha, [item], agora);
+    contarAte(tl, parcial, agora, 0.3);
+    agora += 0.22;
   }
 
-  estado.girando = false;
-  el.botao.disabled = false;
-  if (document.activeElement === document.body) el.botao.focus({ preventScroll: true });
+  if (multiplica) {
+    agora += 0.2;
+    if (relevo) relevo.mudar(tl, (p) => p.simbolo === '#', 'curinga', { em: agora, duracao: 0.34, intervalo: 0.03, curva: 'back.out(1.6)' });
+    tl.call(() => {
+      el.placarMult.textContent = `×${resultado.multiplicadorGlobal}`;
+      el.linhaCuringa.classList.add('acesa');
+    }, null, agora);
+    tl.fromTo(el.placarMult, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(1.6)', immediateRender: false }, agora);
+    contarAte(tl, resultado.total, agora + 0.12, 0.45);
+  } else if (resultado.curingas > 0) {
+    tl.call(() => el.linhaCuringa.classList.add('acesa'), null, agora);
+  }
+  tl.call(atualizarHistorico, null, '>');
+
+  if (estado.rodada >= TOTAL_RODADAS) finalizarJogo(tl);
+  if (reduzirMovimento.matches) tl.progress(1);
 }
 
-function atualizarTabela(contagem, resultado) {
+function mostrarPlacar() {
+  el.placarValor.textContent = formatoPontos.format(placar.valor);
+}
+
+function contarAte(tl, valor, em, duracao) {
+  tl.to(placar, { valor, duration: duracao, ease: 'power2.out', onUpdate: mostrarPlacar }, em);
+}
+
+function acenderLinha(item) {
+  const linha = el.tabelaCorpo.querySelector(`tr[data-simbolo="${item.letra}"]`);
+  linha.classList.add('acesa');
+  linha.querySelector(`[data-faixa="${item.faixa}"]`).classList.add('faixa-ativa');
+}
+
+function apagarTabela() {
+  el.tabelaCorpo.querySelectorAll('.acesa, .faixa-ativa').forEach((e) => e.classList.remove('acesa', 'faixa-ativa'));
+  el.linhaCuringa.classList.remove('acesa');
+}
+
+function escreverTabela(resultado) {
+  apagarTabela();
   resultado.porLetra.forEach((item) => {
     const linha = el.tabelaCorpo.querySelector(`tr[data-simbolo="${item.letra}"]`);
     linha.querySelector('.qtd').textContent = item.ocorrencia;
     linha.querySelector('.pontos').textContent = formatoPontos.format(item.pontos);
-    linha.classList.toggle('acesa', Boolean(item.faixa));
-    linha.querySelectorAll('[data-faixa]').forEach((td) => {
-      td.classList.toggle('faixa-ativa', Number(td.dataset.faixa) === item.faixa);
-    });
   });
   el.soma.textContent = formatoPontos.format(resultado.soma);
   el.qtdCuringa.textContent = resultado.curingas;
   el.multCuringa.textContent = `×${resultado.multiplicadorGlobal}`;
-  el.linhaCuringa.classList.toggle('acesa', resultado.curingas > 0);
   el.totalRodada.textContent = formatoPontos.format(resultado.total);
 }
 
@@ -228,7 +313,7 @@ function atualizarHistorico() {
     li.className = 'faixa';
     if (indice === estado.pontos.length - 1) li.classList.add('recente');
     li.querySelector('.faixa-pontos').textContent = formatoPontos.format(pontos);
-    li.style.setProperty('--preenchimento', `${(pontos / maior) * 100}%`);
+    li.style.setProperty('--preenchimento', pontos / maior);
   });
   el.totalGeral.textContent = formatoPontos.format(estado.pontos.reduce((a, b) => a + b, 0));
 }
@@ -248,18 +333,24 @@ function explicar(resultado) {
   return frase;
 }
 
-function finalizarJogo() {
+function finalizarJogo(tl) {
   const total = estado.pontos.reduce((a, b) => a + b, 0);
   const melhor = Math.max(...estado.pontos);
   const rodadaMelhor = estado.pontos.indexOf(melhor) + 1;
-  el.placarRotulo.textContent = 'Pontuação final';
-  el.placarValor.textContent = formatoPontos.format(total);
-  el.placarValor.classList.toggle('zerado', total === 0);
-  el.botaoTexto.textContent = 'Jogar de novo';
-  el.explicacao.textContent = melhor > 0
-    ? `Fim das 10 rodadas. Sua melhor foi a rodada ${rodadaMelhor}, com ${formatoPontos.format(melhor)} pontos.`
-    : 'Fim das 10 rodadas. Nenhuma rodada pontuou desta vez.';
-  document.body.classList.add('fim-de-jogo');
+
+  // Um respiro para ler a última rodada antes do total.
+  tl.call(() => {
+    el.placarRotulo.textContent = 'Pontuação final';
+    el.placarMult.textContent = '';
+    el.placarValor.classList.toggle('zerado', total === 0);
+    el.explicacao.textContent = melhor > 0
+      ? `Fim das 10 rodadas. Sua melhor foi a rodada ${rodadaMelhor}, com ${formatoPontos.format(melhor)} pontos.`
+      : 'Fim das 10 rodadas. Nenhuma rodada pontuou desta vez.';
+    document.body.classList.add('fim-de-jogo');
+  }, null, '+=0.9');
+  tl.addLabel('final');
+  if (relevo) relevo.onda(tl, tl.labels.final);
+  contarAte(tl, total, 'final', 0.8);
 }
 
 function limparDestaques() {
@@ -267,59 +358,88 @@ function limparDestaques() {
 }
 
 function reiniciar() {
+  soltar();
   estado.rodada = 0;
   estado.pontos = [];
   document.body.classList.remove('fim-de-jogo');
   el.rodadaAtual.textContent = '0';
   el.placarRotulo.textContent = 'Pontos da rodada';
-  el.placarValor.textContent = '0,00';
+  placar.valor = 0;
+  mostrarPlacar();
+  el.placarMult.textContent = '';
   el.placarValor.classList.remove('zerado');
-  el.botaoTexto.textContent = 'Girar';
+  rotularBotao('girar');
   el.explicacao.textContent = 'Novo jogo. Aperte Girar, Enter ou espaço para sortear a primeira grade.';
-  el.grade.classList.remove('resolvida', 'girando');
-  montarGrade();
+  el.grade.classList.remove('resolvida');
+  esvaziarGrade();
   montarTabela();
   montarHistorico();
   el.soma.textContent = '0,00';
   el.qtdCuringa.textContent = '0';
   el.multCuringa.textContent = '×1';
   el.totalRodada.textContent = '0,00';
-  el.linhaCuringa.classList.remove('acesa');
+  apagarTabela();
   el.totalGeral.textContent = '0,00';
   el.botao.focus({ preventScroll: true });
 }
 
 // ---------- Isolar um símbolo na grade ----------
 
+function animarRelevo(estadoDe) {
+  const tl = gsap.timeline();
+  relevo.mudar(tl, () => true, estadoDe, { duracao: 0.2 });
+  if (reduzirMovimento.matches) tl.progress(1);
+}
+
 function isolar(simbolo) {
-  if (!el.grade.classList.contains('resolvida')) return;
+  if (estado.fase !== 'parado' || !el.grade.classList.contains('resolvida')) return;
+  if (estado.isolado === simbolo) return;
+  estado.isolado = simbolo;
   el.grade.classList.add('isolando');
   estado.celulas.flat().forEach((c) => c.classList.toggle('isolada', c.dataset.simbolo === simbolo));
+  document.querySelectorAll('#tabela tr[data-simbolo]').forEach((tr) => tr.classList.toggle('apontada', tr.dataset.simbolo === simbolo));
+  if (relevo) animarRelevo((p) => (p.simbolo === simbolo ? 'isolada' : 'oculta'));
 }
 
 function soltar() {
+  if (!estado.isolado) return;
+  estado.isolado = null;
   el.grade.classList.remove('isolando');
   estado.celulas.flat().forEach((c) => c.classList.remove('isolada'));
+  document.querySelectorAll('.apontada').forEach((tr) => tr.classList.remove('apontada'));
+  if (relevo) {
+    const pontuaram = new Set(estado.celulas.flat().filter((c) => c.classList.contains('pontuou')).map((c) => c.dataset.simbolo));
+    animarRelevo((p) => estadoDaPeca(p.simbolo, pontuaram));
+  }
 }
 
+// Funciona nos dois sentidos: da linha da tabela para a grade e da peça para a tabela.
 function ligarIsolamento(container) {
-  container.addEventListener('pointerover', (e) => {
-    const linha = e.target.closest('tr[data-simbolo]');
-    if (linha) isolar(linha.dataset.simbolo);
-  });
-  container.addEventListener('pointerleave', soltar);
-  container.addEventListener('focusin', (e) => {
-    const linha = e.target.closest('tr[data-simbolo]');
-    if (linha) isolar(linha.dataset.simbolo);
-  });
+  const apontar = (e) => {
+    const alvo = e.target.closest('[data-simbolo]');
+    if (alvo) isolar(alvo.dataset.simbolo);
+  };
+  container.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') apontar(e); });
+  container.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') soltar(); });
+  container.addEventListener('click', apontar);
+  container.addEventListener('focusin', apontar);
   container.addEventListener('focusout', soltar);
 }
+
+// No toque, tocar fora solta.
+document.addEventListener('pointerdown', (e) => {
+  if (!e.target.closest('[data-simbolo]')) soltar();
+});
 
 // ---------- Teclado ----------
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
-  if (e.repeat) return;
+  // Segurar a tecla não dispara várias rodadas.
+  if (e.repeat) {
+    if (e.target === el.botao) e.preventDefault();
+    return;
+  }
   // O próprio botão já responde a Enter/espaço quando focado.
   if (e.target === el.botao) return;
   const alvo = e.target;
@@ -336,3 +456,39 @@ montarGrade();
 montarTabela();
 montarHistorico();
 ligarIsolamento(document.getElementById('tabela'));
+ligarIsolamento(el.grade);
+
+// ---------- Relevo 3D ----------
+
+// O jogo já funciona em HTML; o relevo entra quando fica pronto, entre rodadas.
+let relevoPronto = null;
+
+function ativarRelevo() {
+  if (relevo || !relevoPronto || estado.fase !== 'parado') return;
+  relevo = relevoPronto;
+  if (estado.rodada > 0) {
+    relevo.pintar(estado.celulas.map((linha) => linha.map((c) => c.dataset.simbolo)));
+    const pontuaram = new Set(estado.celulas.flat().filter((c) => c.classList.contains('pontuou')).map((c) => c.dataset.simbolo));
+    animarRelevo((p) => estadoDaPeca(p.simbolo, pontuaram));
+  }
+  el.medalhao.classList.add('com-relevo');
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    relevoPronto = await criarTabuleiro3D({
+      medalhao: el.medalhao,
+      celulas: estado.celulas,
+      aoPerder() {
+        // Placa de vídeo reiniciou: volta para a grade em HTML.
+        if (estado.fase !== 'parado') regencia.progress(1);
+        relevo = null;
+        relevoPronto = null;
+        el.medalhao.classList.remove('com-relevo');
+      },
+    });
+  } catch (erro) {
+    console.warn('Relevo 3D indisponível, usando a grade em HTML.', erro);
+  }
+  ativarRelevo();
+});

@@ -18,20 +18,26 @@
     <main class="mesa">
       <section class="tabuleiro" aria-labelledby="titulo-grade">
         <h2 id="titulo-grade" class="visualmente-oculto">Grade da rodada</h2>
-        <div class="medalhao">
-          <div class="grade" id="grade" role="grid" aria-label="Grade de 5 linhas e 6 colunas"></div>
+        <div class="medalhao" id="medalhao">
+          <div class="grade" id="grade" role="table" aria-label="Grade de 5 linhas e 6 colunas"></div>
         </div>
 
+        <div class="painel-placar">
         <div class="placar">
           <div class="placar-numero">
-            <p class="placar-rotulo" id="placar-rotulo">Pontos da rodada</p>
+            <p class="placar-rotulo"><span id="placar-rotulo">Pontos da rodada</span><span class="placar-mult" id="placar-mult" aria-hidden="true"></span></p>
             <p class="placar-valor" id="placar-valor" aria-describedby="placar-rotulo">0,00</p>
           </div>
           <button class="botao-girar" id="botao-girar" type="button">
-            <span class="botao-texto" id="botao-texto">Girar</span>
+            <span class="botao-rotulos" id="botao-rotulos">
+              <span data-rotulo="girar" class="ativo">Girar</span>
+              <span data-rotulo="parar" aria-hidden="true">Parar</span>
+              <span data-rotulo="novo" aria-hidden="true">Jogar de novo</span>
+            </span>
           </button>
         </div>
         <p class="explicacao" id="explicacao" aria-live="polite">Aperte Girar, Enter ou espaço para sortear a primeira grade.</p>
+        </div>
       </section>
 
       <section class="livro" aria-labelledby="titulo-livro">
@@ -63,13 +69,13 @@
               <td data-numero id="mult-curinga">×1</td>
             </tr>
             <tr class="linha-total">
-              <th scope="row" colspan="5">Total da rodada</th>
-              <td data-numero id="total-rodada">0,00</td>
+              <th scope="row" colspan="3">Total da rodada</th>
+              <td data-numero colspan="3" id="total-rodada">0,00</td>
             </tr>
           </tfoot>
         </table>
         </div>
-        <p class="regra">Um símbolo só pontua se aparecer 5 vezes ou mais. Os pontos são a quantidade vezes o multiplicador da coluna. Passe o mouse numa linha para ver onde o símbolo caiu.</p>
+        <p class="regra">Um símbolo só pontua se aparecer 5 vezes ou mais. Os pontos são a quantidade vezes o multiplicador da coluna. Aponte ou toque numa linha para ver onde o símbolo caiu.</p>
       </section>
 
       <section class="historico" aria-labelledby="titulo-historico">
@@ -84,8 +90,11 @@
     </footer>
   </div>
 
-  <script src="js/regras.js"></script>
-  <script src="js/simbolos.js"></script>
-  <script src="js/jogo.js"></script>
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="js/regras.js"></script>
+  <script defer src="js/simbolos.js"></script>
+  <script defer src="js/jogo.js"></script>
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="js/tabuleiro3d.js"></script>
 </body>
 </html>
