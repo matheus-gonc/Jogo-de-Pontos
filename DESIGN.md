@@ -65,12 +65,12 @@ components:
 
 A página é o carpete estampado de um cassino de Las Vegas. A grade 5x6 é um medalhão tecido nesse carpete e cada símbolo é um motivo da estampa. Contar repetições é ler o padrão. O tapete é o chão e o clima; os painéis azul-marinho com borda dourada são onde a informação mora.
 
-Rejeitado de propósito: o caça-níquel neon roxo com lâmpadas piscando, que é o visual padrão do gênero.
+Rejeitado de propósito: o caça-níquel neon roxo com lâmpadas piscando, que é o visual padrão do gênero. O único neon é o tubo de letreiro antigo, em ouro e coral, reservado à rodada rara e ao recorde de total.
 
 **Key Characteristics:**
 - Seis cores de fio, nada fora delas; tons intermediários são misturas (`color-mix`).
 - Motivos SVG planos em duas ou três cores, legíveis pela forma e não só pela cor.
-- Um momento de movimento: as peças rolam em 3D e as colunas param da esquerda para a direita.
+- Poucos momentos fortes: as peças rolam em 3D, os pontos e curingas voam ao placar, e a festa é proporcional ao resultado.
 - Relevo é informação: a peça que pontua sobe, o resto desce.
 - Tipografia de letreiro dos anos 70 contra uma grotesca neutra com números tabulares.
 
@@ -92,6 +92,8 @@ Paleta fechada de seis fios de carpete, quente no chão e fria nos painéis.
 
 ### Named Rules
 **The Six Yarns Rule.** Toda cor da página vem dos seis fios ou de uma mistura entre eles. Sombras usam preto translúcido neutro, nunca uma cor.
+
+**The Rare Neon Rule.** Neon só existe no tabuleiro e só em dois casos: rodada com total de 1.050 ou mais (cerca de 5% delas) e recorde de total. Nunca em botões, textos ou painéis, nunca piscando, nunca em roxo ou azul.
 
 **The Gold Means Points Rule.** Ouro sólido em célula ou na tabela significa pontuação. Não use ouro como decoração dentro dos painéis.
 
@@ -116,12 +118,13 @@ Painéis levantados sobre o carpete com sombra neutra. O título fica numa barra
 - `0 18px 40px -12px rgb(0 0 0 / 0.5)`: painéis sobre o carpete.
 - `inset 0 -4px 0 rgb(0 0 0 / 0.28), inset 0 2px 0 creme 10%`: tufo da célula.
 - `inset 0 0 0 3px ouro` + `0 6px 14px -6px rgb(0 0 0 / 0.6)`: célula que pontuou.
+- **Neon** (exceção à regra de não brilhar): tubo de 4px com miolo creme de 1,5px e halo de até 20px em camadas translúcidas da própria cor; nas peças, 3px, 1,2px e 13px. Mais fino até 900px de largura.
 
 ## Shapes
 Cantos arredondados em degraus de hierarquia: célula 14px, painel 22px, medalhão 28px, botão e contador em pílula. Bordas de 3px em ouro nos painéis; o medalhão tem um anel interno em petróleo.
 
 ## Components
-**Botão Girar.** Pílula ouro com texto marinho em Shrikhand e uma base mais escura (sombra interna inferior). Hover clareia para creme; active encolhe para 0,97. Nunca fica desabilitado: durante o giro o rótulo é "Parar" e adianta o resultado. No fim do jogo vira coral com o rótulo "Jogar de novo". Os três rótulos ocupam a mesma célula, então o tamanho não muda.
+**Botão Girar.** Pílula ouro com texto marinho em Shrikhand e uma base mais escura (sombra interna inferior). Hover clareia para creme; active encolhe para 0,97. Nunca fica desabilitado: durante o giro o rótulo é "Parar" e adianta o resultado. Na contagem da última rodada o rótulo é "Pular". Quando o total final chega, vira coral com o rótulo "Jogar de novo", que recomeça no primeiro clique. Os quatro rótulos ocupam a mesma célula, então o tamanho não muda.
 
 **Peça 3D.** Corpo arredondado com aro na cor do estado (petróleo, ouro, coral, creme) e face tufada com o motivo. Só é redesenhada quando algo muda.
 
@@ -131,16 +134,26 @@ Cantos arredondados em degraus de hierarquia: célula 14px, painel 22px, medalh�
 
 **Faixas do histórico.** Dez faixas que sobem da rodada 1 até a 10, preenchidas em vinho na proporção da maior rodada; a rodada mais recente ganha anel ouro.
 
+**Recordes.** Duas linhas no painel "Rodadas", entre o total e as faixas: "Maior total" e "Maior rodada". Sem recorde, ou até o fim do primeiro jogo completo, um traço. O valor novo só aparece na hora da comemoração e fica em ouro até a próxima rodada.
+
+**Voos.** Os pontos são números em Shrikhand ouro com contorno marinho, cada um com o multiplicador da faixa (1,6 a 2,4rem, encolhendo até 85% no caminho; se forem mais largos que a peça, colunas vizinhas alternam a altura); o curinga é uma cópia da peça com anel coral. Ficam numa camada `aria-hidden` que não captura cliques.
+
 ## Motion
 Uma rodada é uma única linha do tempo GSAP, em ordem de causa e efeito:
-1. **Giro** (cerca de 1,6s): colunas param a cada 0,13s, `power2.out`, com assentamento curto.
-2. **Pontos**: cada símbolo que pontuou sobe junto com a sua linha da tabela enquanto a soma cresce, um a cada 0,22s, `back.out(1.6)`.
-3. **Curinga**: só depois as peças `#` sobem, o `×N` aparece e o placar vai da soma ao total.
-4. **Fim de jogo**: uma onda sai do centro do tabuleiro enquanto o placar conta até o total. É o único floreio.
+1. **Giro** (cerca de 1,6s): colunas param a cada 0,13s, `power2.out`, com assentamento curto. A cada parada, a coluna afunda e o tabuleiro dá um tranco de 3px (suprimido quando o giro é acelerado).
+2. **Pontos**: cada símbolo que pontuou sobe junto com a sua linha da tabela, um a cada 0,45s, `back.out(1.6)`; de cada peça sai o seu `+multiplicador`, que surge, fica parado 0,25s para ser lido e voa 0,65s até o placar. No caminho, os números de um mesmo símbolo se fundem e só um chega, para não virarem um amontoado. A soma só cresce quando os números chegam. Em rodada zerada, as peças só assentam.
+3. **Curingas**: só com soma maior que zero. Um por vez, cada `#` pulsa em coral e uma cópia voa em curva até o multiplicador (0,55s; com 5 ou mais, a sequência toda dura 2,4s). A cada chegada o placar bate de leve e o multiplicador sobe `×2`, `×4`, `×6`. Depois do último, o placar vai da soma ao total.
+4. **Rodada rara**: no instante em que o placar cruza 1.050, a moldura se completa como um traço em ouro e coral e os contornos das peças que pontuaram acendem. Acende em 0,4s, segura 1s, apaga em 0,6s.
+5. **Recorde de rodada**: ao fim da contagem, uma onda sai do centro do tabuleiro, com o texto "Novo recorde de rodada". Se a rodada também é rara, soma-se ao neon.
+6. **Fim de jogo**: a onda sai enquanto o placar conta até o total. Com recorde de total, ela espera a contagem chegar e vem com a moldura em neon e o texto "Novo recorde".
+
+No primeiro jogo (ainda sem maior total salvo) não há comemoração de recorde: a onda final é a comum e, quando o total chega, o texto e o painel indicam os dois recordes salvos. O neon da rodada rara vale normalmente.
+
+Os floreios são só estes: onda e neon. Nada na tela (tabela, explicação, histórico, recordes) mostra o total antes de o placar chegar a ele.
 
 **The Never Wait Rule.** O resultado é decidido e guardado no clique; a animação só o mostra. Apertar o botão durante o giro acelera, e durante a contagem conclui e já gira de novo.
 
-Com `prefers-reduced-motion`, o resultado aparece direto; só cor e opacidade mudam.
+Com `prefers-reduced-motion`, o resultado aparece direto, sem voo, tranco ou onda; só cor e opacidade mudam. O neon surge completo e some por opacidade.
 
 ## Do's and Don'ts
 ### Do:
@@ -150,5 +163,5 @@ Com `prefers-reduced-motion`, o resultado aparece direto; só cor e opacidade mu
 
 ### Don't:
 - **Don't** usar emoji ou caracteres Unicode como ícone de símbolo.
-- **Don't** usar sombras coloridas ou brilho (glow); sombras são preto translúcido com deslocamento.
+- **Don't** usar sombras coloridas ou brilho (glow), fora o neon da Rare Neon Rule; sombras são preto translúcido com deslocamento.
 - **Don't** aplicar `tabular-nums` no `body`: a Schibsted Grotesk alarga a pontuação do texto corrido.

@@ -148,7 +148,7 @@ p, h1, h2 { margin: 0; }
   align-items: start;
 }
 
-.tabuleiro { grid-area: tabuleiro; }
+.tabuleiro { grid-area: tabuleiro; position: relative; }
 .livro { grid-area: livro; }
 .historico { grid-area: historico; }
 
@@ -220,6 +220,88 @@ p, h1, h2 { margin: 0; }
 .com-relevo .grade { opacity: 0; }
 .com-relevo .grade .celula { transform: none !important; animation: none; transition: none; }
 
+/* ---------- Neon da rodada rara e do recorde ---------- */
+
+/* Letreiro antigo: tubo fino de miolo claro e halo contido. Só no tabuleiro.
+   --neon é a força da luz; --traco, quanto da moldura já foi desenhado. */
+.neon {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+  display: none;
+  opacity: var(--neon, 0);
+}
+.neon-aceso .neon { display: block; }
+.neon rect { fill: none; stroke: var(--fio); stroke-width: 4px; stroke-linecap: round; }
+.neon .halo { stroke-width: 10px; opacity: 0.3; }
+.neon .halo-largo { stroke-width: 20px; opacity: 0.16; }
+.neon .miolo { stroke: color-mix(in oklab, var(--fio) 25%, var(--creme)); stroke-width: 1.5px; }
+
+/* O fio de ouro corre sobre a borda do medalhão; o de coral, sobre o anel interno. */
+.neon-moldura { inset: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); }
+.neon-moldura rect { width: 100%; height: 100%; rx: 26.5px; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--traco, 0)); }
+.fio-ouro { --fio: var(--ouro); }
+.fio-coral { --fio: var(--coral); transform: rotate(180deg); transform-origin: 50% 50%; }
+.fio-coral rect { x: 8.5px; y: 8.5px; width: calc(100% - 17px); height: calc(100% - 17px); rx: 18px; }
+
+.neon-pecas { --fio: var(--ouro); inset: 0; width: 100%; height: 100%; }
+.neon-pecas rect { x: -0.5px; y: -0.5px; width: 1px; height: 1px; rx: 0.115px; vector-effect: non-scaling-stroke; stroke-width: 3px; }
+.neon-pecas .halo { stroke-width: 7px; }
+.neon-pecas .halo-largo { stroke-width: 13px; }
+.neon-pecas .miolo { stroke-width: 1.2px; }
+
+@media (max-width: 900px) {
+  .neon-moldura rect { stroke-width: 3px; }
+  .neon-moldura .halo { stroke-width: 7px; }
+  .neon-moldura .halo-largo { stroke-width: 12px; }
+  .neon-pecas rect { stroke-width: 2px; }
+  .neon-pecas .halo { stroke-width: 5px; }
+  .neon-pecas .halo-largo { stroke-width: 8px; }
+  .neon .miolo { stroke-width: 1px; }
+}
+
+/* Sem WebGL, as próprias células acendem. */
+.medalhao:not(.com-relevo) .neon-pecas { display: none; }
+.neon-nas-pecas:not(.com-relevo) .celula.pontuou { position: relative; }
+.neon-nas-pecas:not(.com-relevo) .celula.pontuou::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid color-mix(in oklab, var(--ouro) 25%, var(--creme));
+  box-shadow:
+    0 0 0 1.5px var(--ouro),
+    inset 0 0 0 1.5px var(--ouro),
+    0 0 9px 2px color-mix(in oklab, var(--ouro) 55%, transparent);
+  opacity: var(--neon, 0);
+}
+
+/* ---------- Voos até o placar ---------- */
+
+.voos { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.voo { position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; }
+.voo-pontos {
+  font-family: var(--fonte-display);
+  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ouro);
+  -webkit-text-stroke: 5px var(--marinho);
+  paint-order: stroke fill;
+}
+.voo-curinga {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--raio-celula);
+  background: var(--tufo);
+  box-shadow: inset 0 0 0 3px var(--coral), 0 6px 14px -6px rgb(0 0 0 / 0.6);
+}
+
+/* Salto da célula sem WebGL: usa translate para não brigar com o transform dos estados. */
+.medalhao:not(.com-relevo) .celula { translate: 0 calc(var(--salto, 0) * -14%); }
+
 .celula.rolando .motivo {
   filter: blur(1.5px);
   transform: translateY(6%);
@@ -278,7 +360,7 @@ p, h1, h2 { margin: 0; }
   gap: 12px 16px;
 }
 
-.placar-numero { flex: 1 1 auto; min-width: 0; }
+.placar-numero { flex: 1 1 auto; min-width: 0; transform-origin: left center; }
 
 .placar-rotulo {
   display: flex;
@@ -348,6 +430,8 @@ p, h1, h2 { margin: 0; }
   font-size: 1rem;
   min-height: 3em;
 }
+
+.aviso-recorde { font-weight: 800; color: var(--ouro); }
 
 /* ---------- Tabela de pontos ---------- */
 
@@ -471,6 +555,19 @@ p, h1, h2 { margin: 0; }
   overflow-wrap: anywhere;
 }
 
+.recordes { margin: 0 0 14px; font-size: 0.85rem; }
+.recordes div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in oklab, var(--petroleo) 45%, var(--marinho));
+}
+.recordes dt { color: var(--creme-suave); }
+.recordes dd { margin: 0; font-weight: 700; }
+.recordes dd.novo { color: var(--ouro); }
+
 .faixas {
   list-style: none;
   margin: 0;
@@ -509,7 +606,15 @@ p, h1, h2 { margin: 0; }
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--petroleo) 70%, var(--marinho));
   color: var(--creme-suave);
 }
-.faixa.recente { box-shadow: inset 0 0 0 2px var(--ouro); }
+/* Por cima do preenchimento, para o anel aparecer inteiro na maior rodada. */
+.faixa.recente::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--ouro);
+  pointer-events: none;
+}
 .faixa-numero { color: var(--creme-suave); font-weight: 700; }
 .faixa:not(.vazia) .faixa-numero { color: var(--creme); }
 .faixa-pontos { font-weight: 700; }
