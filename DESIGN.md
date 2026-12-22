@@ -109,7 +109,15 @@ Paleta fechada de seis fios de carpete, quente no chão e fria nos painéis.
 - **Label** (400, 0.85rem): cabeçalhos da tabela, em caixa normal.
 
 ## Layout
-Três colunas no desktop: medalhão da grade (até 640px), tabela de pontos (flexível, mín. 400px) e histórico (170–210px), com gap de 18–28px e largura máxima de 1400px. De 901 a 1280px, a grade fica à esquerda, com tabela e histórico empilhados à direita. Até 900px, tudo vira uma coluna: grade, placar e botão, tabela, histórico. Até 420px, a tabela mostra só ícone e letra (o nome fica disponível para leitores de tela).
+Três colunas no desktop: medalhão da grade (até 640px), tabela de pontos (flexível, mín. 400px) e histórico (170–210px), com gap de 18–28px e largura máxima de 1400px. De 901 a 1280px, a grade fica à esquerda, com tabela e histórico empilhados à direita.
+
+**Celular** (até 900px de largura, ou até 1000px com no máximo 500px de altura). É a mesma página, e o jogo inteiro cabe na primeira tela:
+- **Em pé:** cabeçalho em uma linha, tabuleiro e um painel com placar, total do jogo, explicação, os botões "Tabela" e "Rodadas" e, embaixo, Girar na largura toda.
+- **Deitado:** o tabuleiro ocupa a altura toda à esquerda; cabeçalho e painel ficam à direita.
+- **Tamanho do tabuleiro:** calculado em CSS pela altura livre (`dvh` menos o resto), limitado pela largura. Margens respeitam `safe-area`.
+- **Explicação:** texto longo rola dentro do próprio espaço, com a borda de baixo esmaecida. O botão nunca muda de lugar.
+- **Alvos de toque:** no mínimo 44px, inclusive as linhas da tabela.
+- **Até 420px, ou deitado até 640px:** a tabela mostra só ícone e letra (o nome fica disponível para leitores de tela).
 
 ## Elevation & Depth
 Painéis levantados sobre o carpete com sombra neutra. O título fica numa barra lisa do tapete, de ponta a ponta. Na grade, as peças são objetos 3D (three.js) e a altura tem significado, em tamanhos de peça: apagada −0,12, repouso 0, curinga 0,2, pontuou 0,42, isolada 0,5. A sombra de cada peça se afasta conforme ela sobe.
@@ -130,13 +138,17 @@ Cantos arredondados em degraus de hierarquia: célula 14px, painel 22px, medalh�
 
 **Célula em HTML.** Fica sob as peças para mouse e leitores de tela, e aparece quando não há WebGL. Quadrado de tufo marinho com o motivo SVG a 72%. Estados: vazia (losango ouro apagado), rolando (desfoque leve), parou (assenta com um quique curto), pontuou (anel ouro, levantada 2px), curinga (anel coral), isolada (anel creme quando a linha da tabela está em foco), resto apagado a 40% ou 14%.
 
+**Painéis do celular.** Tabela e Rodadas são as mesmas seções do computador, que sobem de baixo (300ms, `cubic-bezier(0.16, 1, 0.3, 1)`; descem em 200ms) e cobrem só a área do placar: o tabuleiro continua visível para mostrar o símbolo tocado. Fecham por botão, toque fora, Esc e ao girar. Com movimento reduzido, aparecem por opacidade.
+
+**Botões "Tabela" e "Rodadas".** Pílulas em petróleo sobre marinho, texto creme em Schibsted Grotesk 700, 44px de altura. Ficam abaixo do Girar em importância: sem ouro e sem Shrikhand.
+
 **Tabela de pontos.** Linhas focáveis; o multiplicador da faixa ativa vira um bloco ouro com texto marinho; quantidade e pontos acendem em ouro quando a linha pontua.
 
 **Faixas do histórico.** Dez faixas que sobem da rodada 1 até a 10, preenchidas em vinho na proporção da maior rodada; a rodada mais recente ganha anel ouro.
 
 **Recordes.** Duas linhas no painel "Rodadas", entre o total e as faixas: "Maior total" e "Maior rodada". Sem recorde, ou até o fim do primeiro jogo completo, um traço. O valor novo só aparece na hora da comemoração e fica em ouro até a próxima rodada.
 
-**Voos.** Os pontos são números em Shrikhand ouro com contorno marinho, cada um com o multiplicador da faixa (1,6 a 2,4rem, encolhendo até 85% no caminho; se forem mais largos que a peça, colunas vizinhas alternam a altura); o curinga é uma cópia da peça com anel coral. Ficam numa camada `aria-hidden` que não captura cliques.
+**Voos.** Os pontos são números em Shrikhand ouro com contorno marinho, cada um com o multiplicador da faixa (1,6 a 2,4rem, encolhendo até 85% no caminho; se forem mais largos que a peça, colunas vizinhas alternam a altura). Em telas com menos de 360px de largura ou de altura, 1,2rem e arco baixo, para não cobrirem a linha vizinha; o curinga é uma cópia da peça com anel coral. Ficam numa camada `aria-hidden` que não captura cliques.
 
 ## Motion
 Uma rodada é uma única linha do tempo GSAP, em ordem de causa e efeito:

@@ -18,6 +18,22 @@ function darTranco(tl, em) {
 
 // ---------- Voos ----------
 
+// Girar o aparelho no meio de um voo muda tudo de lugar: a nova medida corrige a rota,
+// também de quem está parado sobre a peça, esperando para partir.
+let medidaDaTela = 0;
+const voosNoAr = new Set(); // funções que reposicionam cada voo visível
+
+function remedirVoos() {
+  medidaDaTela += 1;
+  voosNoAr.forEach((posicionar) => posicionar());
+}
+
+new ResizeObserver(() => {
+  remedirVoos();
+  // O tabuleiro 3D se mede neste mesmo quadro; no próximo ele já está certo.
+  requestAnimationFrame(remedirVoos);
+}).observe(camadaVoos);
+
 function criarVoo(classe, conteudo) {
   const elemento = document.createElement('div');
   elemento.className = `voo ${classe}`;
@@ -31,22 +47,35 @@ function criarVoo(classe, conteudo) {
 // peça e espera esse tempo antes de partir. some: trecho do caminho em que ele desaparece.
 const SURGIR = 0.1;
 
-function voar(tl, elemento, { em, pausa = 0, duracao, origem, destino, escalaFinal, some = [0.88, 1], curva = 'power1.inOut' }) {
+function voar(tl, elemento, { em, pausa = 0, duracao, origem, destino, escalaFinal, some = [0.88, 1], curva = 'power1.inOut', aoMedir }) {
   const voo = { t: 0, surgiu: pausa ? 0 : 1 };
   let de;
   let ate;
-  const aparecer = () => {
+  let medida;
+  let subida; // altura do arco, sem deixar o elemento sair por cima da tela
+  const medir = () => {
+    aoMedir?.();
     const camada = camadaVoos.getBoundingClientRect();
     const local = (ponto) => ({ x: ponto.x - camada.left, y: ponto.y - camada.top });
     de = local(origem());
     ate = local(destino());
+    medida = medidaDaTela;
+    const folga = de.y + camada.top - elemento.offsetHeight / 2 - 4;
+    // Número pequeno é tabuleiro pequeno: arco baixo, para não cruzar a linha de cima.
+    const arco = elemento.offsetHeight < 24 ? 12 : 70;
+    subida = gsap.utils.clamp(0, arco, 2 * folga);
+  };
+  const aparecer = () => {
+    medir();
     elemento.style.visibility = 'visible';
+    voosNoAr.add(posicionar);
   };
   const posicionar = () => {
     if (!de) return;
+    if (medida !== medidaDaTela) medir();
     const { t, surgiu } = voo;
     // Curva: sai subindo e desce em arco até o placar.
-    const meio = { x: de.x + (ate.x - de.x) * 0.35, y: de.y - 70 };
+    const meio = { x: de.x + (ate.x - de.x) * 0.35, y: de.y - subida };
     const x = (1 - t) ** 2 * de.x + 2 * t * (1 - t) * meio.x + t * t * ate.x;
     const y = (1 - t) ** 2 * de.y + 2 * t * (1 - t) * meio.y + t * t * ate.y;
     const escala = (1 + (escalaFinal - 1) * t) * (0.8 + 0.2 * surgiu);
@@ -61,12 +90,16 @@ function voar(tl, elemento, { em, pausa = 0, duracao, origem, destino, escalaFin
     ease: curva,
     onStart: pausa ? undefined : aparecer,
     onUpdate: posicionar,
-    onComplete() { elemento.style.visibility = 'hidden'; },
+    onComplete() {
+      elemento.style.visibility = 'hidden';
+      voosNoAr.delete(posicionar);
+    },
   }, em + pausa);
 }
 
 function limparVoos() {
   camadaVoos.replaceChildren();
+  voosNoAr.clear();
 }
 
 // ---------- Saltos sem WebGL ----------

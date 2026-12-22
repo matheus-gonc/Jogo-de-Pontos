@@ -64,6 +64,8 @@ Esta branch traz uma versão do jogo para o navegador, com visual de carpete de 
 
 **Como jogar:** aperte **Girar** (ou Enter / espaço). As peças rolam em 3D e as colunas param da esquerda para a direita; apertar **Parar** durante o giro adianta o resultado. Os símbolos que pontuaram sobem com a borda dourada, os `#` ficam com a borda coral e a tabela mostra a conta da rodada: quantidade × multiplicador, a soma e o multiplicador do curinga. Aponte ou toque numa linha da tabela (ou navegue com Tab) para ver onde aquele símbolo caiu na grade; apontar para uma peça mostra a linha dela na tabela. No fim das 10 rodadas aparece a pontuação final e o botão **Jogar de novo**. O maior total e a maior rodada ficam salvos no navegador e aparecem no painel **Rodadas**.
 
+**No celular:** o jogo inteiro cabe na tela, em pé ou deitado. Os botões **Tabela** e **Rodadas** abrem painéis sem cobrir o tabuleiro; toque num símbolo da tabela para vê-lo destacado.
+
 **Símbolos:** cada letra virou um desenho, e a letra original continua visível na tabela.
 
 | Letra | Símbolo | Letra | Símbolo |
@@ -82,6 +84,7 @@ Esta branch traz uma versão do jogo para o navegador, com visual de carpete de 
 * `js/jogo.js`: interface e sequência de cada rodada, animada com GSAP (sorteio, contagem, tabela, histórico e tela final).
 * `js/efeitos.js`: tranco das colunas, voos até o placar, onda e neon da rodada rara.
 * `js/recordes.js`: maior total e maior rodada, guardados no navegador (`localStorage`).
+* `js/paineis.js`: painéis "Tabela" e "Rodadas" da versão para celular.
 * `js/tabuleiro3d.js`: peças em relevo com three.js. Sem WebGL, o jogo usa a grade em HTML.
 * `vendor/`: cópias locais de GSAP e three.js, para funcionar sem internet (detalhes em `vendor/LEIAME.md`).
 * `assets/`: estampa do carpete e fontes (Shrikhand e Schibsted Grotesk, licença SIL OFL em `assets/fonts/OFL.txt`).

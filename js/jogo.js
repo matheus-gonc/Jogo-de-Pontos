@@ -33,6 +33,7 @@ const el = {
   linhaCuringa: document.getElementById('linha-curinga'),
   iconeCuringa: document.getElementById('icone-curinga'),
   totalGeral: document.getElementById('total-geral'),
+  totalPlacar: document.getElementById('total-placar'),
   faixas: document.getElementById('faixas'),
   placarNumero: document.querySelector('.placar-numero'),
   recordes: {
@@ -149,6 +150,7 @@ function rotularBotao(nome) {
 // ---------- Sorteio ----------
 
 function girar() {
+  fecharPainel(el.botao);
   // Apertar durante o giro faz as colunas pararem logo.
   if (estado.fase === 'girando') {
     regencia.timeScale(6);
@@ -364,9 +366,9 @@ function resolverRodada(matriz, resultado, recorde) {
       else if (!semMovimento) saltarCelula(tl, estado.celulas[peca.i][peca.j], agora);
       if (!semMovimento) {
         const copia = criarVoo('voo-curinga', svgDoSimbolo('#'));
-        copia.style.width = `${estado.celulas[peca.i][peca.j].offsetWidth}px`;
         voar(tl, copia, {
           em: agora, duracao: voo, origem: () => centroDaPeca(peca), destino: pontoDoMultiplicador, escalaFinal: 0.35,
+          aoMedir: () => { copia.style.width = `${estado.celulas[peca.i][peca.j].offsetWidth}px`; },
         });
       }
       agora += voo;
@@ -410,6 +412,7 @@ function fazerOnda(tl, em) {
 }
 
 function escreverExplicacao(texto, recorde) {
+  el.explicacao.scrollTop = 0; // no celular o texto longo rola
   el.explicacao.innerHTML = recorde ? `<strong class="aviso-recorde">${recorde}.</strong> ${texto}` : texto;
 }
 
@@ -469,7 +472,7 @@ function atualizarHistorico() {
     li.querySelector('.faixa-pontos').textContent = formatoPontos.format(pontos);
     li.style.setProperty('--preenchimento', pontos / maior);
   });
-  el.totalGeral.textContent = formatoPontos.format(totalDoJogo());
+  mostrarTotalDoJogo();
 }
 
 function explicar(resultado) {
@@ -485,6 +488,12 @@ function explicar(resultado) {
     frase += ` ${sujeito} a soma por ${resultado.multiplicadorGlobal}.`;
   }
   return frase;
+}
+
+function mostrarTotalDoJogo() {
+  const total = formatoPontos.format(totalDoJogo());
+  el.totalGeral.textContent = total;
+  el.totalPlacar.textContent = total;
 }
 
 function totalDoJogo() {
@@ -573,7 +582,7 @@ function reiniciar() {
   el.totalRodada.textContent = '0,00';
   apagarTabela();
   apagarDestaqueDosRecordes();
-  el.totalGeral.textContent = '0,00';
+  mostrarTotalDoJogo();
   el.botao.focus({ preventScroll: true });
 }
 
@@ -631,7 +640,9 @@ document.addEventListener('pointerup', (e) => {
   if (!toque || !e.isPrimary) return;
   const parado = Math.hypot(e.clientX - toque.x, e.clientY - toque.y) < FOLGA_DO_TOQUE;
   toque = null;
-  if (parado && !e.target.closest('[data-simbolo]')) soltar();
+  if (!parado) return;
+  if (!e.target.closest('[data-simbolo]')) soltar();
+  if (painelAberto && !painelAberto.secao.contains(e.target)) fecharPainel();
 });
 
 // ---------- Teclado ----------
