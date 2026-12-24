@@ -33,7 +33,7 @@ Jogado por uma pessoa, no navegador. As rodadas avançam pelo botão, por Enter 
 - Tabela de multiplicadores (5 / 6 / 7+): I 0,25/0,75/2; H 0,4/0,9/4; G 0,5/1/5; F 0,8/1,2/8; E 1/1,5/10; D 1,5/2/12; C 2/5/15; B 2,5/10/25; A 10/25/50.
 - `#` não tem valor próprio. Se aparecer n > 0 vezes, o total da rodada é multiplicado por (2 x n). Caso contrário, x1.
 - 10 rodadas por jogo; pontuação final = soma das pontuações das rodadas.
-- As letras aparecem como símbolos de cassino (SVG autoral, sem emoji); a tabela de pontos mantém a letra original visível.
+- As letras aparecem como símbolos de cassino (SVG autoral, sem emoji); a letra original não aparece na interface, só na correspondência do README.
 - Obrigatório: destacar a cada rodada os símbolos que pontuaram e o multiplicador `#`, histórico de rodadas, tela final e "Jogar de novo".
 - Recordes guardados só no navegador do jogador (`localStorage`): maior total de um jogo completo e maior pontuação de uma rodada. Empate e zero não são recorde. No primeiro jogo (ainda sem maior total salvo) nada é comemorado: os dois recordes aparecem só no fim das 10 rodadas, como indicação. Num jogo abandonado, só as rodadas contam. Sem `localStorage`, o jogo funciona e os recordes duram até fechar a página.
 - Rodadas de 1.050 pontos ou mais (cerca de 5%) têm comemoração própria. Rodada zerada nunca é comemorada nem apresentada como "quase".

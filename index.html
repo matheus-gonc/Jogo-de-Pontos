@@ -60,32 +60,40 @@
         <div class="tabela-rolagem">
         <table class="tabela" id="tabela">
           <caption class="visualmente-oculto">Multiplicadores por quantidade de ocorrências e pontos desta rodada</caption>
+          <colgroup><col class="col-simbolo"></colgroup>
+          <colgroup><col class="col-mult" span="3"></colgroup>
+          <colgroup><col class="col-qtd"><col class="col-pontos"></colgroup>
           <thead>
+            <tr class="grupos">
+              <td></td>
+              <th scope="colgroup" colspan="3">Multiplicador com</th>
+              <th scope="colgroup" colspan="2">Nesta rodada</th>
+            </tr>
             <tr>
-              <th scope="col" class="col-simbolo">Símbolo</th>
-              <th scope="col" data-numero>5×</th>
-              <th scope="col" data-numero>6×</th>
-              <th scope="col" data-numero>7+×</th>
-              <th scope="col" data-numero>Qtd</th>
-              <th scope="col" data-numero>Pontos</th>
+              <th scope="col">Símbolo</th>
+              <th scope="col" class="mult">5</th>
+              <th scope="col" class="mult">6</th>
+              <th scope="col" class="mult">7+</th>
+              <th scope="col" class="qtd">Qtd</th>
+              <th scope="col" class="pontos">Pontos</th>
             </tr>
           </thead>
           <tbody id="tabela-corpo"></tbody>
           <tfoot>
             <tr>
               <th scope="row" colspan="5">Soma dos símbolos</th>
-              <td data-numero id="soma">0,00</td>
+              <td class="pontos" id="soma">0,00</td>
             </tr>
             <tr class="linha-curinga" id="linha-curinga" tabindex="0" data-simbolo="#">
               <th scope="row" colspan="4">
-                <span class="nome-simbolo"><span id="icone-curinga"></span>Curinga multiplica por 2 × quantidade</span>
+                <span class="nome-simbolo"><span id="icone-curinga"></span><span>Curinga <small>multiplica por 2 × qtd</small></span></span>
               </th>
-              <td data-numero id="qtd-curinga">0</td>
-              <td data-numero id="mult-curinga">×1</td>
+              <td class="qtd" id="qtd-curinga">0</td>
+              <td class="pontos" id="mult-curinga">×1</td>
             </tr>
             <tr class="linha-total">
               <th scope="row" colspan="3">Total da rodada</th>
-              <td data-numero colspan="3" id="total-rodada">0,00</td>
+              <td class="pontos" colspan="3" id="total-rodada">0,00</td>
             </tr>
           </tfoot>
         </table>

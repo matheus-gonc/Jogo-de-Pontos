@@ -66,7 +66,7 @@ Esta branch traz uma versão do jogo para o navegador, com visual de carpete de 
 
 **No celular:** o jogo inteiro cabe na tela, em pé ou deitado. Os botões **Tabela** e **Rodadas** abrem painéis sem cobrir o tabuleiro; toque num símbolo da tabela para vê-lo destacado.
 
-**Símbolos:** cada letra virou um desenho, e a letra original continua visível na tabela.
+**Símbolos:** cada letra da versão em Python virou um desenho:
 
 | Letra | Símbolo | Letra | Símbolo |
 |:---:|:---:|:---:|:---:|

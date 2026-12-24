@@ -445,7 +445,6 @@ p, h1, h2 { margin: 0; }
 /* ---------- Tabela de pontos ---------- */
 
 .tabela-rolagem { overflow-x: auto; }
-.linha-curinga .nome-simbolo { white-space: normal; }
 
 .livro {
   background: var(--marinho);
@@ -464,40 +463,51 @@ p, h1, h2 { margin: 0; }
   margin-bottom: 12px;
 }
 
+/* Dois grupos: os multiplicadores, que nunca mudam, e o resultado desta rodada,
+   sobre um fundo próprio. */
 .tabela {
   width: 100%;
   table-layout: fixed; /* acender uma linha não mexe nas colunas */
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
+  font-variant-numeric: proportional-nums;
 }
+.tabela .col-simbolo { width: 31%; }
+.tabela .col-mult { width: 12%; }
+.tabela .col-qtd { width: 11%; }
+.tabela .col-pontos { width: 22%; }
 
 .tabela th, .tabela td {
-  padding: 6px 4px;
+  padding: 8px 0;
   text-align: left;
   vertical-align: middle;
   font-weight: 400;
 }
-.tabela thead th { width: 13%; }
-.tabela thead .col-simbolo { width: 35.5%; }
-.tabela thead th:nth-child(4) { width: 10%; }
-.tabela thead th:nth-child(5) { width: 9.5%; }
-.tabela thead th:nth-child(6) { width: 19%; }
-.tabela [data-numero] { text-align: right; white-space: nowrap; }
+.tabela .mult, .tabela .qtd { text-align: center; white-space: nowrap; }
+.tabela .pontos { text-align: right; white-space: nowrap; padding-right: 10px; }
 
-.tabela thead th {
-  color: var(--creme-suave);
-  font-size: 0.85rem;
-  border-bottom: 2px solid var(--petroleo);
-  padding-bottom: 8px;
+.tabela thead th { color: var(--creme-suave); font-size: 0.85rem; white-space: nowrap; }
+.tabela .grupos > * { padding: 6px 0 0; }
+.tabela .grupos th { text-align: center; color: var(--creme); font-weight: 700; }
+.tabela .grupos + tr th { padding: 2px 0 8px; border-bottom: 2px solid var(--petroleo); }
+.tabela .grupos + tr .pontos { padding-right: 10px; }
+
+.tabela .grupos th:last-child, .tabela thead .qtd, .tabela thead .pontos,
+.tabela tbody .qtd, .tabela tbody .pontos {
+  background-color: color-mix(in oklab, var(--petroleo) 28%, transparent);
 }
+.tabela .grupos th:last-child { border-radius: 10px 10px 0 0; }
+.tabela tbody tr:last-child .qtd { border-bottom-left-radius: 10px; }
+.tabela tbody tr:last-child .pontos { border-bottom-right-radius: 10px; }
 
 .tabela tbody tr, .linha-curinga { cursor: default; transition: background-color 180ms; }
 .tabela tr.apontada, .tabela tbody tr:focus-visible, .linha-curinga:focus-visible { background: color-mix(in oklab, var(--petroleo) 40%, var(--marinho)); }
 .tabela tbody tr:focus-visible, .linha-curinga:focus-visible { outline-offset: -3px; }
 
-.tabela tbody td, .tabela tbody th { border-bottom: 1px solid color-mix(in oklab, var(--petroleo) 45%, var(--marinho)); }
-.tabela tbody td:not(.qtd):not(.pontos) { color: var(--creme-suave); }
+.tabela tbody tr:not(:last-child) > * { border-bottom: 1px solid color-mix(in oklab, var(--petroleo) 45%, var(--marinho)); }
+.tabela tbody td { color: var(--creme-suave); }
+.tabela tbody .qtd { color: var(--creme); }
 
 .nome-simbolo {
   display: flex;
@@ -506,29 +516,32 @@ p, h1, h2 { margin: 0; }
   color: var(--creme);
   white-space: nowrap;
 }
+#icone-curinga { display: flex; }
 .motivo-pequeno { width: 26px; height: 26px; flex: none; }
-.letra {
-  color: var(--creme-suave);
-  font-weight: 700;
-  margin-left: 2px;
-}
 
-.tabela td.faixa-ativa {
-  color: var(--marinho) !important;
+.tabela .mult > span {
+  display: inline-block;
+  min-width: 36px;
+  padding: 2px 5px;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+.tabela .faixa-ativa > span {
+  color: var(--marinho);
   background: var(--ouro);
   font-weight: 800;
-  border-radius: 6px;
 }
-.tabela tr.acesa .qtd, .tabela tr.acesa .pontos { color: var(--ouro); font-weight: 800; }
-.tabela tbody tr.acesa th .nome-simbolo > span { font-weight: 700; }
+.tabela tbody tr.acesa .qtd, .tabela tbody tr.acesa .pontos { color: var(--ouro); font-weight: 800; }
+.tabela tbody tr.acesa .nome-texto { font-weight: 700; }
 
-.tabela tfoot th, .tabela tfoot td { padding-top: 8px; }
-.tabela tfoot tr:first-child th, .tabela tfoot tr:first-child td { padding-top: 12px; }
+.tabela tfoot tr:first-child > * { padding-top: 14px; }
+.linha-curinga small { display: block; font-size: 0.85rem; line-height: 1.3; color: var(--creme-suave); }
 .linha-curinga.acesa td { color: var(--coral); font-weight: 800; }
-.linha-total th, .linha-total td {
+.tabela .linha-total > * {
+  padding-top: 10px;
   border-top: 2px solid var(--ouro);
-  font-weight: 800 !important;
-  font-size: 1.1rem;
+  font-weight: 800;
+  font-size: 1.2rem;
   color: var(--ouro);
 }
 
@@ -587,8 +600,6 @@ p, h1, h2 { margin: 0; }
 }
 
 .faixa {
-  --preenchimento: 0;
-  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -596,36 +607,15 @@ p, h1, h2 { margin: 0; }
   padding: 6px 10px;
   border-radius: 10px;
   font-size: 0.9rem;
-  overflow: hidden;
-  isolation: isolate;
   background: color-mix(in oklab, var(--petroleo) 35%, var(--marinho));
-}
-.faixa::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: scaleX(var(--preenchimento));
-  transform-origin: left;
-  background: color-mix(in oklab, var(--vinho) 85%, var(--coral));
-  z-index: -1;
-  transition: transform 400ms var(--saida);
 }
 .faixa.vazia {
   background: transparent;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--petroleo) 70%, var(--marinho));
   color: var(--creme-suave);
 }
-/* Por cima do preenchimento, para o anel aparecer inteiro na maior rodada. */
-.faixa.recente::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 2px var(--ouro);
-  pointer-events: none;
-}
+.faixa.recente { box-shadow: inset 0 0 0 2px var(--ouro); }
 .faixa-numero { color: var(--creme-suave); font-weight: 700; }
-.faixa:not(.vazia) .faixa-numero { color: var(--creme); }
 .faixa-pontos { font-weight: 700; }
 
 /* ---------- Rodapé ---------- */
@@ -789,7 +779,7 @@ p, h1, h2 { margin: 0; }
     z-index: 3;
     padding: 0 12px 12px;
     overflow-y: auto;
-    scroll-padding-top: 100px; /* a linha focada não some atrás do cabeçalho fixo */
+    scroll-padding-top: 116px; /* a linha focada não some atrás do cabeçalho fixo */
     overscroll-behavior: contain;
     visibility: hidden;
     pointer-events: none; /* descendo, já não segura o toque no Girar */
@@ -828,9 +818,9 @@ p, h1, h2 { margin: 0; }
   }
 
   .tabela-rolagem { overflow: visible; }
-  .tabela { font-size: 0.88rem; }
-  .tabela thead th { position: sticky; top: 52px; z-index: 1; background: var(--marinho); }
-  .tabela th, .tabela td { padding: 6px 4px; }
+  .tabela { font-size: 0.92rem; }
+  .tabela thead { position: sticky; top: 52px; z-index: 1; background: var(--marinho); }
+  .tabela tbody > tr > *, .tabela tfoot > tr > * { padding-block: 6px; }
   .tabela tbody tr, .linha-curinga { height: 44px; }
   .tabela tbody tr:active, .linha-curinga:active { background: color-mix(in oklab, var(--petroleo) 40%, var(--marinho)); }
   .motivo-pequeno { width: 22px; height: 22px; }
@@ -889,23 +879,29 @@ p, h1, h2 { margin: 0; }
 }
 
 @media (max-width: 420px), (max-width: 640px) and (max-height: 500px) {
-  /* Sem o nome do símbolo, a largura vai para os números. */
-  .tabela thead th { width: 15%; }
-  .tabela thead .col-simbolo { width: 22%; }
-  .tabela thead th:nth-child(4), .tabela thead th:nth-child(5) { width: 13%; }
-  .tabela thead th:nth-child(6) { width: 22%; }
-  .tabela { font-size: 0.82rem; }
-  .tabela th, .tabela td { padding: 6px 3px; }
-  .nome-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tabela { font-size: 0.85rem; }
+  .tabela thead th, .linha-curinga small { font-size: 0.78rem; }
+  .tabela .pontos, .tabela .grupos + tr .pontos { padding-right: 6px; }
+  .tabela .mult > span { min-width: 0; padding-inline: 4px; }
 }
 
-@media (max-width: 360px), (max-width: 640px) and (max-height: 500px) {
+@media (max-width: 340px), (max-width: 640px) and (max-height: 500px) {
+  /* Sem o nome do símbolo, a largura vai para os números. */
+  .nome-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .tabela { font-size: 0.76rem; }
-  .tabela th, .tabela td { padding: 5px 2px; }
-  .motivo-pequeno { width: 18px; height: 18px; }
-  .nome-simbolo { gap: 4px; }
   .tabela thead th { font-size: 0.72rem; }
+  .tabela .mult > span { padding-inline: 3px; }
+  .linha-curinga small { white-space: normal; }
+  .tabela .col-simbolo { width: 21%; }
+  .tabela .col-mult { width: 13.5%; }
+  .tabela .col-qtd { width: 13%; }
+  .tabela .col-pontos { width: 25.5%; }
   .painel-topo .livro-titulo { font-size: 1.15rem; white-space: nowrap; }
+}
+
+/* Deitado há pouca altura: o cabeçalho fixo fica com uma linha só. */
+@media (max-width: 1000px) and (max-height: 500px) {
+  .tabela .grupos { display: none; }
 }
 
 /* Movimento reduzido: nada se desloca, mas cor e opacidade ainda mostram o que mudou. */

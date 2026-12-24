@@ -88,14 +88,14 @@ function montarTabela() {
       <tr tabindex="0" data-simbolo="${letra}">
         <th scope="row" class="col-simbolo">
           <span class="nome-simbolo">${svgDoSimbolo(letra, 'motivo motivo-pequeno')}
-            <span><span class="nome-texto">${SIMBOLOS[letra].nome} </span><span class="letra">${letra}</span></span>
+            <span class="nome-texto">${SIMBOLOS[letra].nome}</span>
           </span>
         </th>
-        <td data-numero data-faixa="5">${formatoMult.format(m5)}</td>
-        <td data-numero data-faixa="6">${formatoMult.format(m6)}</td>
-        <td data-numero data-faixa="7">${formatoMult.format(m7)}</td>
-        <td data-numero class="qtd">0</td>
-        <td data-numero class="pontos">0,00</td>
+        <td class="mult" data-faixa="5"><span>${formatoMult.format(m5)}</span></td>
+        <td class="mult" data-faixa="6"><span>${formatoMult.format(m6)}</span></td>
+        <td class="mult" data-faixa="7"><span>${formatoMult.format(m7)}</span></td>
+        <td class="qtd">0</td>
+        <td class="pontos">0</td>
       </tr>`;
   }).join('');
   el.iconeCuringa.innerHTML = svgDoSimbolo('#', 'motivo motivo-pequeno');
@@ -129,7 +129,7 @@ function esvaziarGrade() {
 function pintarCelula(celula, simbolo) {
   celula.innerHTML = svgDoSimbolo(simbolo);
   celula.dataset.simbolo = simbolo;
-  celula.setAttribute('aria-label', simbolo === '#' ? 'Curinga #' : `${SIMBOLOS[simbolo].nome} ${simbolo}`);
+  celula.setAttribute('aria-label', simbolo === '#' ? 'Curinga' : SIMBOLOS[simbolo].nome);
 }
 
 function simboloAleatorio() {
@@ -449,7 +449,7 @@ function prepararTabela(resultado) {
   resultado.porLetra.forEach((item) => {
     const linha = el.tabelaCorpo.querySelector(`tr[data-simbolo="${item.letra}"]`);
     linha.querySelector('.qtd').textContent = item.ocorrencia;
-    linha.querySelector('.pontos').textContent = '0,00';
+    linha.querySelector('.pontos').textContent = '0';
   });
   el.soma.textContent = '0,00';
   el.qtdCuringa.textContent = resultado.curingas;
@@ -458,19 +458,16 @@ function prepararTabela(resultado) {
 }
 
 function atualizarHistorico() {
-  const maior = Math.max(...estado.pontos, 1);
   [...el.faixas.children].forEach((li, indice) => {
     const pontos = estado.pontos[indice];
     if (pontos === undefined) {
       li.className = 'faixa vazia';
       li.querySelector('.faixa-pontos').innerHTML = '&nbsp;';
-      li.style.removeProperty('--preenchimento');
       return;
     }
     li.className = 'faixa';
     if (indice === estado.pontos.length - 1) li.classList.add('recente');
     li.querySelector('.faixa-pontos').textContent = formatoPontos.format(pontos);
-    li.style.setProperty('--preenchimento', pontos / maior);
   });
   mostrarTotalDoJogo();
 }

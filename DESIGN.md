@@ -117,7 +117,7 @@ Três colunas no desktop: medalhão da grade (até 640px), tabela de pontos (fle
 - **Tamanho do tabuleiro:** calculado em CSS pela altura livre (`dvh` menos o resto), limitado pela largura. Margens respeitam `safe-area`.
 - **Explicação:** texto longo rola dentro do próprio espaço, com a borda de baixo esmaecida. O botão nunca muda de lugar.
 - **Alvos de toque:** no mínimo 44px, inclusive as linhas da tabela.
-- **Até 420px, ou deitado até 640px:** a tabela mostra só ícone e letra (o nome fica disponível para leitores de tela).
+- **Até 340px, ou deitado até 640px:** a tabela mostra só o ícone (o nome fica disponível para leitores de tela).
 
 ## Elevation & Depth
 Painéis levantados sobre o carpete com sombra neutra. O título fica numa barra lisa do tapete, de ponta a ponta. Na grade, as peças são objetos 3D (three.js) e a altura tem significado, em tamanhos de peça: apagada −0,12, repouso 0, curinga 0,2, pontuou 0,42, isolada 0,5. A sombra de cada peça se afasta conforme ela sobe.
@@ -142,9 +142,9 @@ Cantos arredondados em degraus de hierarquia: célula 14px, painel 22px, medalh�
 
 **Botões "Tabela" e "Rodadas".** Pílulas em petróleo sobre marinho, texto creme em Schibsted Grotesk 700, 44px de altura. Ficam abaixo do Girar em importância: sem ouro e sem Shrikhand.
 
-**Tabela de pontos.** Linhas focáveis; o multiplicador da faixa ativa vira um bloco ouro com texto marinho; quantidade e pontos acendem em ouro quando a linha pontua.
+**Tabela de pontos.** Dois grupos com cabeçalho próprio: "Multiplicador com" (5, 6 e 7+, centralizados) e "Nesta rodada" (quantidade e pontos, sobre fundo petróleo translúcido). Sem a letra do jogo em Python. Linhas focáveis; o multiplicador da faixa ativa vira uma pílula ouro com texto marinho; quantidade e pontos acendem em ouro quando a linha pontua.
 
-**Faixas do histórico.** Dez faixas que sobem da rodada 1 até a 10, preenchidas em vinho na proporção da maior rodada; a rodada mais recente ganha anel ouro.
+**Faixas do histórico.** Dez faixas que sobem da rodada 1 até a 10, em petróleo liso, sem barra de proporção; a rodada mais recente ganha anel ouro.
 
 **Recordes.** Duas linhas no painel "Rodadas", entre o total e as faixas: "Maior total" e "Maior rodada". Sem recorde, ou até o fim do primeiro jogo completo, um traço. O valor novo só aparece na hora da comemoração e fica em ouro até a próxima rodada.
 
