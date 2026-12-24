@@ -35,6 +35,8 @@ Jogado por uma pessoa, no navegador. As rodadas avançam pelo botão, por Enter 
 - 10 rodadas por jogo; pontuação final = soma das pontuações das rodadas.
 - As letras aparecem como símbolos de cassino (SVG autoral, sem emoji); a tabela de pontos mantém a letra original visível.
 - Obrigatório: destacar a cada rodada os símbolos que pontuaram e o multiplicador `#`, histórico de rodadas, tela final e "Jogar de novo".
+- Recordes guardados só no navegador do jogador (`localStorage`): maior total de um jogo completo e maior pontuação de uma rodada. Empate e zero não são recorde. No primeiro jogo (ainda sem maior total salvo) nada é comemorado: os dois recordes aparecem só no fim das 10 rodadas, como indicação. Num jogo abandonado, só as rodadas contam. Sem `localStorage`, o jogo funciona e os recordes duram até fechar a página.
+- Rodadas de 1.050 pontos ou mais (cerca de 5%) têm comemoração própria. Rodada zerada nunca é comemorada nem apresentada como "quase".
 - Sem som nesta versão.
 - Todos os textos em português do Brasil.
 

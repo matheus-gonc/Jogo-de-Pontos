@@ -148,7 +148,7 @@ p, h1, h2 { margin: 0; }
   align-items: start;
 }
 
-.tabuleiro { grid-area: tabuleiro; }
+.tabuleiro { grid-area: tabuleiro; position: relative; }
 .livro { grid-area: livro; }
 .historico { grid-area: historico; }
 
@@ -220,6 +220,92 @@ p, h1, h2 { margin: 0; }
 .com-relevo .grade { opacity: 0; }
 .com-relevo .grade .celula { transform: none !important; animation: none; transition: none; }
 
+/* ---------- Neon da rodada rara e do recorde ---------- */
+
+/* Letreiro antigo: tubo fino de miolo claro e halo contido. Só no tabuleiro.
+   --neon é a força da luz; --traco, quanto da moldura já foi desenhado. */
+.neon {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+  display: none;
+  opacity: var(--neon, 0);
+}
+.neon-aceso .neon { display: block; }
+.neon rect { fill: none; stroke: var(--fio); stroke-width: 4px; stroke-linecap: round; }
+.neon .halo { stroke-width: 10px; opacity: 0.3; }
+.neon .halo-largo { stroke-width: 20px; opacity: 0.16; }
+.neon .miolo { stroke: color-mix(in oklab, var(--fio) 25%, var(--creme)); stroke-width: 1.5px; }
+
+/* O fio de ouro corre sobre a borda do medalhão; o de coral, sobre o anel interno. */
+.neon-moldura { inset: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); }
+.neon-moldura rect { width: 100%; height: 100%; rx: 26.5px; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--traco, 0)); }
+.fio-ouro { --fio: var(--ouro); }
+.fio-coral { --fio: var(--coral); transform: rotate(180deg); transform-origin: 50% 50%; }
+.fio-coral rect { x: 8.5px; y: 8.5px; width: calc(100% - 17px); height: calc(100% - 17px); rx: 18px; }
+
+.neon-pecas { --fio: var(--ouro); inset: 0; width: 100%; height: 100%; }
+.neon-pecas rect { x: -0.5px; y: -0.5px; width: 1px; height: 1px; rx: 0.115px; vector-effect: non-scaling-stroke; stroke-width: 3px; }
+.neon-pecas .halo { stroke-width: 7px; }
+.neon-pecas .halo-largo { stroke-width: 13px; }
+.neon-pecas .miolo { stroke-width: 1.2px; }
+
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+  .neon-moldura rect { stroke-width: 3px; }
+  .neon-moldura .halo { stroke-width: 7px; }
+  .neon-moldura .halo-largo { stroke-width: 12px; }
+  .neon-pecas rect { stroke-width: 2px; }
+  .neon-pecas .halo { stroke-width: 5px; }
+  .neon-pecas .halo-largo { stroke-width: 8px; }
+  .neon .miolo { stroke-width: 1px; }
+}
+
+/* Sem WebGL, as próprias células acendem. */
+.medalhao:not(.com-relevo) .neon-pecas { display: none; }
+.neon-nas-pecas:not(.com-relevo) .celula.pontuou { position: relative; }
+.neon-nas-pecas:not(.com-relevo) .celula.pontuou::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid color-mix(in oklab, var(--ouro) 25%, var(--creme));
+  box-shadow:
+    0 0 0 1.5px var(--ouro),
+    inset 0 0 0 1.5px var(--ouro),
+    0 0 9px 2px color-mix(in oklab, var(--ouro) 55%, transparent);
+  opacity: var(--neon, 0);
+}
+
+/* ---------- Voos até o placar ---------- */
+
+.voos { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.voo { position: absolute; top: 0; left: 0; visibility: hidden; will-change: transform; }
+.voo-pontos {
+  font-family: var(--fonte-display);
+  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ouro);
+  -webkit-text-stroke: 5px var(--marinho);
+  paint-order: stroke fill;
+}
+/* Peças de menos de 40px: menor, para números de linhas vizinhas não se empilharem. */
+@media (max-width: 359px), (max-width: 900px) and (max-height: 359px) {
+  .voo-pontos { font-size: 1.2rem; -webkit-text-stroke-width: 4px; }
+}
+.voo-curinga {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: var(--raio-celula);
+  background: var(--tufo);
+  box-shadow: inset 0 0 0 3px var(--coral), 0 6px 14px -6px rgb(0 0 0 / 0.6);
+}
+
+/* Salto da célula sem WebGL: usa translate para não brigar com o transform dos estados. */
+.medalhao:not(.com-relevo) .celula { translate: 0 calc(var(--salto, 0) * -14%); }
+
 .celula.rolando .motivo {
   filter: blur(1.5px);
   transform: translateY(6%);
@@ -278,7 +364,7 @@ p, h1, h2 { margin: 0; }
   gap: 12px 16px;
 }
 
-.placar-numero { flex: 1 1 auto; min-width: 0; }
+.placar-numero { flex: 1 1 auto; min-width: 0; transform-origin: left center; }
 
 .placar-rotulo {
   display: flex;
@@ -337,9 +423,14 @@ p, h1, h2 { margin: 0; }
 
 @media (hover: hover) and (pointer: fine) {
   .botao-girar:hover { background: color-mix(in oklab, var(--ouro) 88%, var(--creme)); }
+  .abre-paineis button:hover, .painel-fechar:hover { background: color-mix(in oklab, var(--petroleo) 80%, var(--marinho)); }
   .fim-de-jogo .botao-girar:hover { background: color-mix(in oklab, var(--coral) 85%, var(--creme)); }
 }
 .botao-girar:focus-visible { outline-color: var(--creme); outline-offset: 4px; }
+
+/* Só no celular: total do jogo junto ao placar e botões dos painéis. */
+.placar-total, .abre-paineis, .painel-fechar { display: none; }
+.painel-topo { display: contents; }
 
 .explicacao {
   margin-top: 8px;
@@ -348,6 +439,8 @@ p, h1, h2 { margin: 0; }
   font-size: 1rem;
   min-height: 3em;
 }
+
+.aviso-recorde { font-weight: 800; color: var(--ouro); }
 
 /* ---------- Tabela de pontos ---------- */
 
@@ -471,6 +564,19 @@ p, h1, h2 { margin: 0; }
   overflow-wrap: anywhere;
 }
 
+.recordes { margin: 0 0 14px; font-size: 0.85rem; }
+.recordes div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in oklab, var(--petroleo) 45%, var(--marinho));
+}
+.recordes dt { color: var(--creme-suave); }
+.recordes dd { margin: 0; font-weight: 700; }
+.recordes dd.novo { color: var(--ouro); }
+
 .faixas {
   list-style: none;
   margin: 0;
@@ -509,7 +615,15 @@ p, h1, h2 { margin: 0; }
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--petroleo) 70%, var(--marinho));
   color: var(--creme-suave);
 }
-.faixa.recente { box-shadow: inset 0 0 0 2px var(--ouro); }
+/* Por cima do preenchimento, para o anel aparecer inteiro na maior rodada. */
+.faixa.recente::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--ouro);
+  pointer-events: none;
+}
 .faixa-numero { color: var(--creme-suave); font-weight: 700; }
 .faixa:not(.vazia) .faixa-numero { color: var(--creme); }
 .faixa-pontos { font-weight: 700; }
@@ -542,41 +656,256 @@ p, h1, h2 { margin: 0; }
   .faixa { flex: 1 1 calc(50% - 5px); }
 }
 
-@media (max-width: 900px) {
-  .mesa {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "tabuleiro" "livro" "historico";
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none; /* puxar para baixo não recarrega o jogo no meio */
   }
-  .topo { flex-wrap: wrap; align-items: center; }
-  .placar { flex-wrap: wrap; }
-  .botao-girar { width: 100%; font-size: 1.5rem; }
-  .explicacao { min-height: 6em; }
+
+  /* A primeira tela é o jogo inteiro. O tabuleiro cresce até onde a altura deixa:
+     --livre é o que sobra para ele depois do cabeçalho e do painel. */
+  .salao {
+    --tela: 100vh;
+    --margem: 10px;
+    --vao: 8px;
+    --fio: 6px;
+    --borda: 8px;
+    --topo: calc(48px + env(safe-area-inset-top, 0px));
+    --base: max(var(--vao), env(safe-area-inset-bottom, 0px));
+    --painel-minimo: 264px;
+    --livre: calc(var(--tela) - var(--topo) - var(--painel-minimo) - 2 * var(--vao) - var(--base));
+    --lado: calc((var(--livre) - 2 * var(--borda) - 6px - 4 * var(--fio)) / 5);
+    padding: 0 max(var(--margem), env(safe-area-inset-right, 0px)) var(--base) max(var(--margem), env(safe-area-inset-left, 0px));
+    overflow: clip; /* o painel fechado espera fora da tela sem criar rolagem */
+  }
+  @supports (height: 100dvh) { .salao { --tela: 100dvh; } }
+
+  .topo {
+    height: var(--topo);
+    margin: 0;
+    padding: env(safe-area-inset-top, 0px) 0 0;
+    gap: 8px;
+  }
+  .marca { font-size: clamp(1rem, 5.3vw, 2.2rem); white-space: nowrap; }
+  .contador { font-size: 0.9rem; padding: 3px 11px; }
+
+  .mesa {
+    position: relative;
+    grid-template: "medalhao" auto "painel" minmax(var(--painel-minimo), 1fr) / minmax(0, 1fr);
+    gap: var(--vao);
+    height: calc(var(--tela) - var(--topo));
+    min-height: 480px;
+    padding: var(--vao) 0 var(--base);
+    align-items: stretch;
+  }
+  .tabuleiro { display: contents; }
+
+  .medalhao {
+    grid-area: medalhao;
+    justify-self: center;
+    width: min(100%, max(220px, 6 * var(--lado) + 5 * var(--fio) + 2 * var(--borda) + 6px));
+    padding: var(--borda);
+    align-self: start;
+  }
+  .grade, .grade-linha { gap: var(--fio); }
+  .celula { -webkit-user-select: none; user-select: none; }
+
+  .painel-placar {
+    grid-area: painel;
+    display: grid;
+    grid-template: "numero total" auto "texto texto" minmax(0, 1fr) "abre abre" auto "botao botao" auto / 1fr auto;
+    gap: 8px 12px;
+    margin: 0;
+    padding: 10px 12px 12px;
+    min-height: 0;
+  }
+  .placar { display: contents; }
+  .placar-numero { grid-area: numero; }
+  .placar-rotulo { font-size: 0.92rem; white-space: nowrap; }
+  .placar-valor { font-size: clamp(1.6rem, 10.5cqi, 3.4rem); }
+  .placar-total {
+    grid-area: total;
+    display: block;
+    align-self: end;
+    text-align: right;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    color: var(--creme-suave);
+  }
+  .placar-total strong {
+    display: block;
+    font-family: var(--fonte-display);
+    font-weight: 400;
+    font-size: clamp(1.05rem, 5.4cqi, 1.8rem);
+    line-height: 1.15;
+    color: var(--creme);
+    font-variant-numeric: tabular-nums;
+  }
+  @container (max-width: 310px) {
+    .placar-total-jogo { display: none; }
+    .placar-rotulo { gap: 6px; font-size: 0.85rem; }
+    .placar-mult { font-size: 1.3rem; }
+  }
+  /* Texto longo rola aqui dentro: o botão nunca sai do lugar. A borda esmaecida
+     mostra que há mais; o respiro no fim deixa a última linha nítida. */
+  .explicacao {
+    grid-area: texto;
+    margin: 0;
+    min-height: 0;
+    max-width: none;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    padding-bottom: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+  }
+  .abre-paineis { grid-area: abre; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .abre-paineis button {
+    min-height: 44px;
+    font: 700 1rem/1 var(--fonte-texto);
+    color: var(--creme);
+    background: color-mix(in oklab, var(--petroleo) 55%, var(--marinho));
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .botao-girar { grid-area: botao; width: 100%; min-height: 52px; padding-block: 0.5em 0.6em; font-size: 1.5rem; }
+  .botao-girar, .abre-paineis button, .painel-fechar {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .abre-paineis button, .painel-fechar { transition: transform 120ms var(--saida), background-color 120ms ease; }
+  .abre-paineis button:active, .painel-fechar:active { transform: scale(0.97); background: var(--petroleo); }
+
+  /* Tabela e Rodadas: sobem de baixo e ocupam a área do placar, sem cobrir o tabuleiro. */
+  .livro, .historico {
+    grid-area: painel;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 0 12px 12px;
+    overflow-y: auto;
+    scroll-padding-top: 100px; /* a linha focada não some atrás do cabeçalho fixo */
+    overscroll-behavior: contain;
+    visibility: hidden;
+    pointer-events: none; /* descendo, já não segura o toque no Girar */
+    transform: translateY(calc(100% + 40px));
+    transition: transform 200ms ease-in, visibility 0s 200ms;
+  }
+  .livro.aberto, .historico.aberto {
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition: transform 300ms var(--saida), visibility 0s;
+  }
+  .painel-topo {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    background: var(--marinho);
+  }
+  .livro-titulo, .historico-titulo { margin: 0; font-size: 1.4rem; }
+  .painel-fechar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -6px;
+    padding: 0;
+    color: var(--creme);
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .tabela-rolagem { overflow: visible; }
   .tabela { font-size: 0.88rem; }
+  .tabela thead th { position: sticky; top: 52px; z-index: 1; background: var(--marinho); }
   .tabela th, .tabela td { padding: 6px 4px; }
-  .nome-simbolo { gap: 6px; white-space: nowrap; }
+  .tabela tbody tr, .linha-curinga { height: 44px; }
+  .tabela tbody tr:active, .linha-curinga:active { background: color-mix(in oklab, var(--petroleo) 40%, var(--marinho)); }
   .motivo-pequeno { width: 22px; height: 22px; }
-  .faixas { flex-direction: row; flex-wrap: wrap; }
-  .faixa { flex: 1 1 calc(20% - 5px); flex-direction: column; align-items: flex-start; gap: 0; padding: 5px 7px; font-size: 0.8rem; }
+
+  .recordes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .faixas { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+
+  .rodape { margin-top: 12px; }
 }
 
-@media (max-width: 420px) {
+@media (min-width: 600px) and (max-width: 900px) and (min-height: 501px) {
+  .salao { --margem: 20px; --vao: 14px; --fio: 9px; --borda: 16px; --topo: calc(64px + env(safe-area-inset-top, 0px)); --painel-minimo: 304px; }
+  .painel-placar { padding: 16px 20px 18px; }
+  .livro, .historico { padding: 0 20px 16px; }
+  .explicacao { font-size: 1rem; }
+}
+
+/* Celular deitado: tabuleiro na altura toda, o resto ao lado. */
+@media (min-width: 480px) and (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .salao {
+    --topo: 40px;
+    --cima: max(var(--vao), env(safe-area-inset-top, 0px));
+    --livre: calc(var(--tela) - var(--cima) - var(--base));
+    position: relative;
+    display: grid;
+    grid-template:
+      "medalhao topo" var(--topo)
+      "medalhao painel" calc(var(--livre) - var(--topo) - var(--vao))
+      "rodape rodape" auto / auto minmax(0, 1fr);
+    gap: var(--vao) var(--margem);
+    padding-top: var(--cima);
+  }
+  .mesa { display: contents; }
+  .topo {
+    grid-area: topo;
+    padding: 0 12px;
+    border-radius: 14px;
+    box-shadow: none;
+    clip-path: none;
+    flex-wrap: nowrap;
+  }
+  .marca { font-size: clamp(1rem, 2.9vw, 1.6rem); }
+  .contador { font-size: 0.85rem; padding: 2px 9px; }
+  .medalhao { align-self: center; width: min(56vw, 100vw - 290px, 6 * var(--lado) + 5 * var(--fio) + 2 * var(--borda) + 6px); }
+  .painel-placar { padding: 8px 12px 10px; gap: 6px 12px; }
+  .botao-girar { min-height: 48px; font-size: 1.35rem; }
+  /* O painel aberto usa também a altura do cabeçalho. */
+  .livro, .historico { grid-area: topo / painel / painel / painel; }
+  .rodape { grid-area: rodape; margin: 0; }
+}
+
+/* Deitado e bem pequeno: "1 de 10" basta à vista; o leitor de tela ainda ouve "Rodada". */
+@media (min-width: 480px) and (max-width: 640px) and (max-height: 500px) and (orientation: landscape) {
+  .marca { font-size: 0.9rem; }
+  .contador-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (max-width: 420px), (max-width: 640px) and (max-height: 500px) {
   /* Sem o nome do símbolo, a largura vai para os números. */
   .tabela thead th { width: 15%; }
   .tabela thead .col-simbolo { width: 22%; }
   .tabela thead th:nth-child(4), .tabela thead th:nth-child(5) { width: 13%; }
   .tabela thead th:nth-child(6) { width: 22%; }
-  .faixa { flex: 1 1 calc(50% - 5px); flex-direction: row; align-items: center; font-size: 0.85rem; }
-  .livro { padding: 14px 10px 12px; }
   .tabela { font-size: 0.82rem; }
   .tabela th, .tabela td { padding: 6px 3px; }
   .nome-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 360px), (max-width: 640px) and (max-height: 500px) {
   .tabela { font-size: 0.76rem; }
   .tabela th, .tabela td { padding: 5px 2px; }
   .motivo-pequeno { width: 18px; height: 18px; }
   .nome-simbolo { gap: 4px; }
+  .tabela thead th { font-size: 0.72rem; }
+  .painel-topo .livro-titulo { font-size: 1.15rem; white-space: nowrap; }
 }
 
 /* Movimento reduzido: nada se desloca, mas cor e opacidade ainda mostram o que mudou. */
@@ -585,5 +914,11 @@ p, h1, h2 { margin: 0; }
     animation: none !important;
     transition-property: opacity, color, background-color !important;
   }
-  .celula, .botao-girar:active { transform: none !important; }
+  .celula, .botao-girar:active, .abre-paineis button:active, .painel-fechar:active { transform: none !important; }
+}
+
+/* No celular, sem movimento, o painel aparece por opacidade em vez de subir. */
+@media (prefers-reduced-motion: reduce) and (max-width: 900px), (prefers-reduced-motion: reduce) and (max-width: 1000px) and (max-height: 500px) {
+  .livro, .historico { opacity: 0; }
+  .livro.aberto, .historico.aberto { opacity: 1; }
 }

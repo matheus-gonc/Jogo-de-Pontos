@@ -92,7 +92,7 @@ function criarTelaSombra() {
   return tela;
 }
 
-async function criarTabuleiro3D({ medalhao, celulas, aoPerder }) {
+async function criarTabuleiro3D({ medalhao, celulas, aoPerder, aoDesenhar }) {
   if (!window.THREE || !window.gsap) return null;
 
   let renderer;
@@ -149,6 +149,7 @@ async function criarTabuleiro3D({ medalhao, celulas, aoPerder }) {
   }));
 
   let tamanho = 1;
+  let vista = { largura: 1, altura: 1, distancia: 1 };
   let sujo = true;
   const marcarSujo = () => { sujo = true; };
 
@@ -159,6 +160,7 @@ async function criarTabuleiro3D({ medalhao, celulas, aoPerder }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(caixa.width, caixa.height, false);
     const distancia = caixa.height * 1.9;
+    vista = { largura: caixa.width, altura: caixa.height, distancia };
     camera.aspect = caixa.width / caixa.height;
     camera.fov = (2 * Math.atan(caixa.height / 2 / distancia) * 180) / Math.PI;
     camera.near = distancia * 0.5;
@@ -202,6 +204,19 @@ async function criarTabuleiro3D({ medalhao, celulas, aoPerder }) {
     sujo = false;
     pecas.forEach(posar);
     renderer.render(cena, camera);
+    aoDesenhar();
+  }
+
+  // Onde a peça aparece na tela do tabuleiro, já com a perspectiva da altura:
+  // centro e lado, em pixels a partir do canto do medalhão.
+  function contorno(i, j) {
+    const p = pecas[i * COLUNAS + j];
+    const escala = vista.distancia / (vista.distancia - p.altura * tamanho);
+    return {
+      x: vista.largura / 2 + p.x * escala,
+      y: vista.altura / 2 - p.y * escala,
+      lado: tamanho * escala,
+    };
   }
 
   function assentar(p) {
@@ -237,11 +252,25 @@ async function criarTabuleiro3D({ medalhao, celulas, aoPerder }) {
       const duracao = 0.72 + p.j * 0.13;
       tl.to(p, { giro: voltas + 0.05, duration: duracao, ease: 'power2.out', onUpdate: marcarSujo }, inicio);
       tl.to(p, { giro: voltas, duration: 0.16, ease: 'sine.inOut', onUpdate: marcarSujo, onComplete: assentar, onCompleteParams: [p] }, inicio + duracao);
+      // Peso da parada: a peça afunda e volta.
+      tl.to(p, { altura: -0.12, duration: 0.05, ease: 'power2.out', onUpdate: marcarSujo }, inicio + duracao);
+      tl.to(p, { altura: 0, duration: 0.11, ease: 'power2.inOut', onUpdate: marcarSujo }, inicio + duracao + 0.05);
+      if (p.i === LINHAS - 1) tl.addLabel(`parada${p.j}`, inicio + duracao);
     }
     return tl;
   }
 
-  // Fim de jogo: uma onda que sai do centro do tabuleiro.
+  // Um curinga entra em ação: aro coral e um pulo antes de ficar na sua altura.
+  function pulsar(tl, i, j, em) {
+    const p = pecas[i * COLUNAS + j];
+    const { altura, aro } = ESTADOS_3D.curinga;
+    const cor = new THREE.Color(aro);
+    tl.to(p.aro, { r: cor.r, g: cor.g, b: cor.b, duration: 0.12, ease: 'power2.out', onUpdate: marcarSujo }, em);
+    tl.to(p, { altura: altura + 0.3, duration: 0.12, ease: 'power2.out', onUpdate: marcarSujo }, em);
+    tl.to(p, { altura, duration: 0.22, ease: 'power2.inOut', onUpdate: marcarSujo }, em + 0.12);
+  }
+
+  // Fim de jogo e recordes: uma onda que sai do centro do tabuleiro.
   function onda(tl, em) {
     for (const p of pecas) {
       const distancia = Math.hypot(p.i - 2, p.j - 2.5);
@@ -271,5 +300,5 @@ async function criarTabuleiro3D({ medalhao, celulas, aoPerder }) {
     aoPerder();
   });
 
-  return { sortear, mudar, onda, pintar };
+  return { sortear, mudar, pulsar, onda, pintar, contorno };
 }

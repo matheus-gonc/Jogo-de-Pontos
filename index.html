@@ -2,17 +2,17 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Jogo de Matrizes e Pontuação</title>
   <meta name="description" content="Jogo de pontuação com grade 5x6 de símbolos sorteados, em 10 rodadas. Versão web do projeto em Python.">
-  <meta name="theme-color" content="#5B1A2A">
+  <meta name="theme-color" content="#492032">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
   <div class="salao">
     <header class="topo">
       <h1 class="marca">Jogo de Matrizes</h1>
-      <p class="contador" id="contador">Rodada <strong id="rodada-atual">0</strong> de 10</p>
+      <p class="contador" id="contador"><span class="contador-rotulo">Rodada </span><strong id="rodada-atual">0</strong> de 10</p>
     </header>
 
     <main class="mesa">
@@ -20,28 +20,43 @@
         <h2 id="titulo-grade" class="visualmente-oculto">Grade da rodada</h2>
         <div class="medalhao" id="medalhao">
           <div class="grade" id="grade" role="table" aria-label="Grade de 5 linhas e 6 colunas"></div>
+          <svg class="neon neon-moldura" aria-hidden="true">
+            <g class="fio-ouro"><rect class="halo halo-largo" pathLength="1"/><rect class="halo" pathLength="1"/><rect class="tubo" pathLength="1"/><rect class="miolo" pathLength="1"/></g>
+            <g class="fio-coral"><rect class="halo halo-largo" pathLength="1"/><rect class="halo" pathLength="1"/><rect class="tubo" pathLength="1"/><rect class="miolo" pathLength="1"/></g>
+          </svg>
+          <svg class="neon neon-pecas" id="neon-pecas" aria-hidden="true"></svg>
         </div>
 
-        <div class="painel-placar">
+        <div class="painel-placar" id="painel-placar">
         <div class="placar">
           <div class="placar-numero">
             <p class="placar-rotulo"><span id="placar-rotulo">Pontos da rodada</span><span class="placar-mult" id="placar-mult" aria-hidden="true"></span></p>
             <p class="placar-valor" id="placar-valor" aria-describedby="placar-rotulo">0,00</p>
           </div>
+          <p class="placar-total">Total <span class="placar-total-jogo">do jogo</span> <strong id="total-placar">0,00</strong></p>
+          <div class="abre-paineis">
+            <button type="button" data-abre="livro" aria-expanded="false" aria-controls="livro">Tabela</button>
+            <button type="button" data-abre="historico" aria-expanded="false" aria-controls="historico">Rodadas</button>
+          </div>
           <button class="botao-girar" id="botao-girar" type="button">
             <span class="botao-rotulos" id="botao-rotulos">
               <span data-rotulo="girar" class="ativo">Girar</span>
               <span data-rotulo="parar" aria-hidden="true">Parar</span>
+              <span data-rotulo="pular" aria-hidden="true">Pular</span>
               <span data-rotulo="novo" aria-hidden="true">Jogar de novo</span>
             </span>
           </button>
         </div>
         <p class="explicacao" id="explicacao" aria-live="polite">Aperte Girar, Enter ou espaço para sortear a primeira grade.</p>
         </div>
+        <div class="voos" id="voos" aria-hidden="true"></div>
       </section>
 
-      <section class="livro" aria-labelledby="titulo-livro">
-        <h2 id="titulo-livro" class="livro-titulo">Tabela de pontos</h2>
+      <section class="livro" id="livro" aria-labelledby="titulo-livro">
+        <div class="painel-topo">
+          <h2 id="titulo-livro" class="livro-titulo">Tabela de pontos</h2>
+          <button type="button" class="painel-fechar" aria-label="Fechar tabela"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+        </div>
         <div class="tabela-rolagem">
         <table class="tabela" id="tabela">
           <caption class="visualmente-oculto">Multiplicadores por quantidade de ocorrências e pontos desta rodada</caption>
@@ -78,9 +93,16 @@
         <p class="regra">Um símbolo só pontua se aparecer 5 vezes ou mais. Os pontos são a quantidade vezes o multiplicador da coluna. Aponte ou toque numa linha para ver onde o símbolo caiu.</p>
       </section>
 
-      <section class="historico" aria-labelledby="titulo-historico">
-        <h2 id="titulo-historico" class="historico-titulo">Rodadas</h2>
+      <section class="historico" id="historico" aria-labelledby="titulo-historico">
+        <div class="painel-topo">
+          <h2 id="titulo-historico" class="historico-titulo">Rodadas</h2>
+          <button type="button" class="painel-fechar" aria-label="Fechar rodadas"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+        </div>
         <p class="historico-total">Total <strong id="total-geral">0,00</strong></p>
+        <dl class="recordes">
+          <div><dt>Maior total</dt><dd id="recorde-total"></dd></div>
+          <div><dt>Maior rodada</dt><dd id="recorde-rodada"></dd></div>
+        </dl>
         <ol class="faixas" id="faixas"></ol>
       </section>
     </main>
@@ -93,6 +115,9 @@
   <script defer src="vendor/gsap.min.js"></script>
   <script defer src="js/regras.js"></script>
   <script defer src="js/simbolos.js"></script>
+  <script defer src="js/recordes.js"></script>
+  <script defer src="js/efeitos.js"></script>
+  <script defer src="js/paineis.js"></script>
   <script defer src="js/jogo.js"></script>
   <script defer src="vendor/three.min.js"></script>
   <script defer src="js/tabuleiro3d.js"></script>
