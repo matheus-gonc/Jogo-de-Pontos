@@ -1,96 +1,116 @@
-# 🎰 Jogo de Matrizes e Pontuação em Python
+# 🎰 Jogo de Pontos
+
+Um jogo de sorteio em grade, parecido com um caça-níquel, com visual de carpete de cassino. São 10 rodadas para somar o máximo de pontos.
+
+### ▶️ [Jogar agora: jogodepontos.vercel.app](https://jogodepontos.vercel.app/)
+
+Funciona direto no navegador, no computador e no celular, sem instalar nada.
 
 ## 🎯 Objetivo do Projeto
-Este projeto foi desenvolvido com o objetivo principal de reforçar a minha lógica de programação através da aplicação prática e manipulação de diferentes estruturas de dados. O arquivo `funcoes.py` guarda as configurações e regras, enquanto o `main.py` executa o programa. Também coloquei em prática meus conhecimentos de versionamento de código usando Git e criando novas branches de acordo com a criação das funcionalidades
 
-## ⚙️ Como o Código Funciona
-O algoritmo simula um jogo de sorteio baseado em grade (semelhante a uma *slot machine*), que ocorre ao longo de **10 rodadas**. 
-Em cada rodada, é gerada uma matriz de dimensão 5x6 preenchida com caracteres aleatórios (letras de 'A' a 'I' e o símbolo especial '#'). O sistema então contabiliza a frequência de cada caractere na matriz gerada e calcula a pontuação da rodada com base em regras de multiplicadores de ocorrência.
+O projeto nasceu em Python, no terminal, para reforçar a minha lógica de programação com a manipulação de diferentes estruturas de dados. Também serviu para praticar versionamento com Git, criando uma branch para cada funcionalidade.
 
-### O fluxo principal consiste em:
-1. **Geração Aleatória de Matrizes:** Geração de uma matriz 5x6 a cada rodada com distribuição uniforme das letras.
-2. **Sistema de Contagem e Frequência:** Varredura da matriz para identificar o número exato de ocorrências de cada item, em seguida a frequência é guardada no dicionário.
-3. **Cálculo Dinâmico de Pontuação:** Cálculo da pontuação baseado no número de repetições (mínimo de 5 para pontuar) e nos pesos de cada letra.
-4. **Multiplicador Especial (Curinga):** O símbolo `#` não tem valor próprio, mas atua como um multiplicador global para os pontos da rodada.
-5. **Controle de Fluxo (Pausas):** Após o cálculo das pontuações, o sistema aguarda a interação do usuário (`[Enter]`) para avançar entre as rodadas, facilitando a visualização dos resultados parciais, e posteriormente a pontuação final.
+Esta é a versão web: as mesmas regras do jogo original, reescritas em JavaScript, com peças em 3D, animações e recordes.
 
-## 📊 Tabela de Pontuação
-Para que uma letra gere pontos, ela deve aparecer **pelo menos 5 vezes** na matriz da rodada. O valor final da letra é calculado multiplicando o número de ocorrências pelo multiplicador correspondente na tabela abaixo:
+## 🕹️ Como Jogar
 
-| Símbolo | 5 Ocorrências (x) | 6 Ocorrências (x) | 7 ou mais Ocorrências (x) |
-|:---:|:---:|:---:|:---:|
-| **I** | 0.25 | 0.75 | 2.00 |
-| **H** | 0.40 | 0.90 | 4.00 |
-| **G** | 0.50 | 1.00 | 5.00 |
-| **F** | 0.80 | 1.20 | 8.00 |
-| **E** | 1.00 | 1.50 | 10.00 |
-| **D** | 1.50 | 2.00 | 12.00 |
-| **C** | 2.00 | 5.00 | 15.00 |
-| **B** | 2.50 | 10.00 | 25.00 |
-| **A** | 10.00 | 25.00 | 50.00 |
+1. Aperte **Girar** (ou Enter / espaço). As peças rolam e as colunas param da esquerda para a direita. Para adiantar o resultado, aperte **Parar**.
+2. Veja o que pontuou: esses símbolos sobem com a borda dourada, e os curingas ficam com a borda coral.
+3. Confira a conta da rodada na tabela. Aponte ou toque numa linha para ver onde aquele símbolo caiu.
+4. Depois de 10 rodadas aparece a pontuação final. O maior total e a maior rodada ficam salvos no navegador.
 
-**⭐ Multiplicador Global (`#`):**
-Se o símbolo `#` aparecer na matriz, ele multiplica a soma total dos pontos da rodada. O valor do multiplicador é igual a `2 * (quantidade de '#')`. Se nenhum `#` for sorteado, o multiplicador da rodada será `1` (pontuação normal).
+**No celular**, o jogo cabe inteiro na tela, em pé ou deitado. Os botões **Tabela** e **Rodadas** abrem os painéis sem cobrir o tabuleiro.
 
-## 🗂️ Estruturas de Dados Utilizadas
-O aprimoramento da lógica de programação neste projeto se deu fortemente pelo uso combinado das seguintes estruturas de dados nativas do Python:
-* **Dicionários (`dict`):** Utilizados como tabela de *hash* em `obter_tabela_letras()` para mapear os caracteres (chaves) às suas respectivas regras de pontuação (lista de valores contendo contagem e multiplicadores).
-* **Matrizes (Listas de Listas):** Utilizadas para representar bidimensionalmente a grade do jogo (linhas e colunas), construídas através de laços de repetição (loops) aninhados.
-* **Listas (`list`):** Empregadas em múltiplas frentes:
-  * Como valores do dicionário para armazenar as propriedades das letras.
-  * Para iterar sobre as chaves (letras disponíveis) via `list(dicionario_de_letras.keys())`.
-  * Para armazenar o histórico de pontos de cada rodada (`lista_de_pontos_rodada` e `lista_de_pontos_final`) e calcular os somatórios com a função `sum()`.
+## 🧮 Como Funciona a Pontuação
 
-## 💻 Como Executar
+Cada rodada sorteia uma grade de 5 linhas por 6 colunas, com 30 peças. Todos os símbolos têm a mesma chance de sair, e a posição na grade não importa: só conta **quantas vezes** cada um apareceu.
 
-**Pré-requisitos:**
-* Ter o [Python 3.x](https://www.python.org/downloads/) instalado na máquina.
+1. **Conte as peças iguais.** Um símbolo só pontua se aparecer 5 vezes ou mais.
+2. **Multiplique pelo valor do símbolo.** Cada um tem três multiplicadores: para 5, para 6 e para 7 ou mais peças. Quanto mais peças e mais valioso o símbolo, maior o multiplicador.
+3. **Some os símbolos que pontuaram.** Mais de um pode pontuar na mesma rodada.
+4. **Aplique os curingas**, se houver.
 
-**Passo a passo:**
-1. Clone este repositório ou faça o download dos arquivos.
-2. Certifique-se de que os arquivos `main.py` e `funcoes.py` estão no mesmo diretório.
-3. Abra o terminal e navegue até a pasta onde os arquivos estão localizados.
-4. Execute o arquivo principal com o comando:
-```bash
-python main.py
+```text
+pontos do símbolo = quantidade × multiplicador
+total da rodada   = soma dos símbolos × multiplicador dos curingas
 ```
-5. Acompanhe a matriz sendo gerada no terminal e pressione `[Enter]` para avançar as rodadas!
 
-## 🌐 Versão Web
+Os multiplicadores de cada símbolo ficam sempre visíveis na tabela do próprio jogo.
 
-Esta branch traz uma versão do jogo para o navegador, com visual de carpete de cassino. As regras são as mesmas do Python: grade 5x6, 10 rodadas, mínimo de 5 ocorrências para pontuar, mesma tabela de multiplicadores e o `#` como multiplicador global (`2 × quantidade`).
+### 🃏 O curinga (`#`)
 
-**Como abrir:** dê dois cliques em `index.html`. Não precisa instalar nada nem rodar servidor. A página também funciona no GitHub Pages.
+O curinga **não vale pontos e não substitui outros símbolos**. Ele multiplica a soma da rodada inteira, e cada curinga na grade acrescenta 2 ao multiplicador:
 
-**Como jogar:** aperte **Girar** (ou Enter / espaço). As peças rolam em 3D e as colunas param da esquerda para a direita; apertar **Parar** durante o giro adianta o resultado. Os símbolos que pontuaram sobem com a borda dourada, os `#` ficam com a borda coral e a tabela mostra a conta da rodada: quantidade × multiplicador, a soma e o multiplicador do curinga. Aponte ou toque numa linha da tabela (ou navegue com Tab) para ver onde aquele símbolo caiu na grade; apontar para uma peça mostra a linha dela na tabela. No fim das 10 rodadas aparece a pontuação final e o botão **Jogar de novo**. O maior total e a maior rodada ficam salvos no navegador e aparecem no painel **Rodadas**.
+| Curingas na grade | Nenhum | 1 | 2 | 3 | 4 |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| **Multiplicador** | ×1 | ×2 | ×4 | ×6 | ×8 |
 
-**No celular:** o jogo inteiro cabe na tela, em pé ou deitado. Os botões **Tabela** e **Rodadas** abrem painéis sem cobrir o tabuleiro; toque num símbolo da tabela para vê-lo destacado.
+Não há limite: com mais curingas, a conta segue igual (2 × quantidade). Se nenhum símbolo pontuou, a rodada continua valendo zero.
 
-**Símbolos:** cada letra da versão em Python virou um desenho:
+### Exemplo de rodada
 
-| Letra | Símbolo | Letra | Símbolo |
-|:---:|:---:|:---:|:---:|
-| A | Diamante | F | Cereja |
-| B | Coroa | G | Espadas |
-| C | Estrela | H | Copas |
-| D | Ferradura | I | Paus |
-| E | Sino | # | Curinga |
+A grade saiu com 6 estrelas, 5 sinos e 2 curingas, e nenhum outro símbolo chegou a 5 peças:
 
-**Estrutura dos arquivos:**
-* `index.html`: estrutura da página.
-* `css/estilo.css`: visual (paleta de seis cores, layout responsivo, animações).
-* `js/regras.js`: port de `funcoes.py` para JavaScript (`gerarMatriz`, `contarOcorrencias`, `calcularPontuacaoRodada`), com a mesma tabela e a mesma ordem de símbolos.
-* `js/simbolos.js`: desenhos SVG de cada símbolo.
-* `js/jogo.js`: interface e sequência de cada rodada, animada com GSAP (sorteio, contagem, tabela, histórico e tela final).
-* `js/efeitos.js`: tranco das colunas, voos até o placar, onda e neon da rodada rara.
-* `js/recordes.js`: maior total e maior rodada, guardados no navegador (`localStorage`).
-* `js/paineis.js`: painéis "Tabela" e "Rodadas" da versão para celular.
-* `js/tabuleiro3d.js`: peças em relevo com three.js. Sem WebGL, o jogo usa a grade em HTML.
-* `vendor/`: cópias locais de GSAP e three.js, para funcionar sem internet (detalhes em `vendor/LEIAME.md`).
-* `assets/`: estampa do carpete e fontes (Shrikhand e Schibsted Grotesk, licença SIL OFL em `assets/fonts/OFL.txt`).
-* `PRODUCT.md` e `DESIGN.md`: decisões de produto e o sistema visual.
+| Etapa | Conta | Resultado |
+|:---|:---|---:|
+| Estrela | 6 × 5 | 30 |
+| Sino | 5 × 1 | 5 |
+| Soma | 30 + 5 | 35 |
+| Curingas | 2 × 2 | ×4 |
+| **Total da rodada** | **35 × 4** | **140** |
+
+### Símbolos
+
+Do mais ao menos valioso, com a letra que cada um tem na versão em Python:
+
+| Símbolo | Letra | Símbolo | Letra |
+|:---|:---:|:---|:---:|
+| Diamante | A | Cereja | F |
+| Coroa | B | Espadas | G |
+| Estrela | C | Copas | H |
+| Ferradura | D | Paus | I |
+| Sino | E | Curinga | # |
+
+## 🗂️ Estrutura do Projeto
+
+```text
+Jogo-de-Pontos/
+├── index.html              # Estrutura da página
+├── css/
+│   └── estilo.css          # Cores, layout responsivo e animações
+├── js/
+│   ├── regras.js           # Sorteio, contagem e pontuação
+│   ├── simbolos.js         # Desenhos SVG dos símbolos
+│   ├── jogo.js             # Interface e sequência de cada rodada
+│   ├── tabuleiro3d.js      # Peças em relevo com three.js
+│   ├── efeitos.js          # Voos até o placar, onda e neon da rodada rara
+│   ├── recordes.js         # Recordes salvos no navegador
+│   └── paineis.js          # Painéis "Tabela" e "Rodadas" no celular
+├── assets/
+│   ├── carpete.svg         # Estampa do fundo
+│   └── fonts/              # Shrikhand e Schibsted Grotesk (SIL OFL)
+├── vendor/                 # Cópias locais de GSAP e three.js
+├── main.py                 # Jogo original em Python, no terminal
+├── funcoes.py              # Regras do jogo original
+├── testes/
+│   └── chanceString.py     # Simulação da chance de cada símbolo
+├── PRODUCT.md              # Decisões de produto
+├── DESIGN.md               # Sistema visual
+├── plano.md                # Plano das animações e recompensas
+└── LICENSE
+```
+
+## 🛠️ Tecnologias
+
+- **HTML, CSS e JavaScript** puros, sem framework nem etapa de build.
+- **[GSAP](https://gsap.com/)** para as animações.
+- **[three.js](https://threejs.org/)** para as peças em 3D. Sem WebGL, o jogo usa uma grade em HTML.
+- **[Vercel](https://vercel.com/)** para a hospedagem.
+
+As bibliotecas estão no repositório, então o jogo também abre sem internet: baixe os arquivos e dê dois cliques em `index.html`.
 
 O cálculo em JavaScript foi conferido contra o `funcoes.py` original em 20.000 grades sorteadas, com resultado idêntico em todas.
 
 ## 👤 Autor
-Desenvolvido por **Matheus Gonçalves** como um projeto de estudo de modelagem e lógica de programação em Python.
+
+Desenvolvido por **Matheus Gonçalves** como um projeto de estudo de lógica de programação.
