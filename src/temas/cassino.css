@@ -48,6 +48,7 @@
   --chao-escuro: color-mix(in oklab, var(--chao) 70%, var(--painel-cor));
 
   --fonte-display: "Shrikhand", "Schibsted Grotesk", system-ui, sans-serif;
+  --fonte-numeros: var(--fonte-display); /* placar, totais e voos */
   --fonte-texto: "Schibsted Grotesk", system-ui, sans-serif;
 
   --estampa:

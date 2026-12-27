@@ -64,12 +64,21 @@
 ## Pasta `ref`
 - Uma pasta por referência, com a imagem e o código do React Bits, e um `ref/notas.md` com o que ele gostou em cada uma.
 - **Recebidas até 27/12/2026:** `simbolos` (`ElectricLogo`, contorno elétrico nos símbolos, em cores variadas), `fundo` (`Lightfall`, chuva de luz em branco e violeta sobre azul-escuro) e `microinteracao` (`ContextMeter`, medidor segmentado que abre com detalhes).
-- **`ElectricLogo` nas peças:** o visual vai para as texturas 3D, porque 30 componentes seriam 30 contextos WebGL. Eletricidade em movimento só em quem pontuou.
+- **`ElectricLogo` nas peças:** o efeito é refeito como shader na face das peças 3D, em um só contexto WebGL, porque 30 componentes seriam 30 contextos. Na tabela, os símbolos ficam parados.
 - **`Lightfall`:** substitui a grade de pontos proposta antes. Medir o custo no celular e parar com movimento reduzido ou aba oculta.
 - **`ContextMeter` é inspiração, não componente a copiar (Matheus):** serve para deixar as interações mais fluidas. Link: https://reactbits.dev/c/micro/context-meter
 - **O que aproveitar no Tech, com GSAP e nos elementos que já existem:** painéis do celular abrem e fecham com mola e podem ser interrompidos; linhas entram em sequência curta; apontar para um símbolo o destaca e suaviza os outros; botões respondem ao toque na hora. Sem elemento novo na tela e sem atrasar o jogo.
 - As microinterações não têm imagem: o arquivo em `ref` traz o link e o código.
 - Serve só de consulta: o jogo não importa nada dela. Fica no `.gitignore`, porque o repositório é público e a licença proíbe redistribuir os componentes em si.
+
+## Amostra da etapa 4
+- **O que é:** o próprio tema Tech do jogo, jogável, para o Matheus ver e aprovar. O Cassino não muda.
+- **Entra:** fundo, paleta, 10 símbolos, chips 3D, fontes e as interações mais fluidas.
+- **Fica para a etapa 5:** título que se decodifica, dígitos que giram, borda elétrica e efeito da rodada rara.
+- **Regra das cores:** o traço do símbolo tem sempre a cor dele, inclusive na tabela e no número que voa. Âmbar é só pontuação: aro da peça que pontuou, valores e placar. Nenhum símbolo usa âmbar.
+- **Movimento dos símbolos (Matheus):** eles são vivos, não um desenho parado. O contorno ondula, com fios elétricos que se soltam e voltam, e pequenas faíscas saltam entre as bordas, como no `ElectricLogo`.
+- **Três intensidades:** suave em repouso, forte em quem pontuou, quase parada nas peças apagadas. Com movimento reduzido, brilho fixo.
+- **Leitura primeiro:** painéis opacos o bastante para o texto ter contraste de 4,5:1 sobre o fundo animado.
 
 ## Como os dois terminais trabalham
 - **Planejamento** (sessão "Animações do jogo com React Bits"): conversa com o Matheus, mantém este arquivo atualizado e revisa cada etapa.
@@ -78,8 +87,9 @@
 - Uma decisão só vale depois de escrita aqui. Só o planejamento edita este arquivo.
 
 ## Situação
-- A etapa 4 começa depois do commit do Matheus com as etapas 1 a 3.
+- Etapas 1 a 3 no commit 65ba87e. O Matheus liberou a etapa 4 em 27/12/2026; a amostra está pronta e revisada, e a 5 depende de ele aprovar.
 - Para a etapa 4: no celular, o botão mostra só o nome do tema; avaliar um ícone que deixe claro que ele troca o tema.
+- Para a etapa 6: quadros isolados de cerca de 200 ms na primeira rodada em 1440x900, nos dois temas, sem causa conhecida; documentar o Tech no `DESIGN.md` e no `PRODUCT.md`.
 - Ainda não verificado: celular de verdade, Safari, Firefox, leitor de tela, fluidez e Vercel.
 - [x] Matheus liberou o início da implementação (etapas 1 a 3)
-- [x] Etapa 1 (revisada em 27/12/2026) · [x] Etapa 2 (revisada em 27/12/2026; troca do `index.html` feita) · [x] Etapa 3 (revisada em 27/12/2026) · [ ] Etapa 4 · [ ] Etapa 5 · [ ] Etapa 6
+- [x] Etapa 1 (revisada em 27/12/2026) · [x] Etapa 2 (revisada em 27/12/2026; troca do `index.html` feita) · [x] Etapa 3 (revisada em 27/12/2026) · [ ] Etapa 4 (revisada, aguarda aprovação do Matheus) · [ ] Etapa 5 · [ ] Etapa 6

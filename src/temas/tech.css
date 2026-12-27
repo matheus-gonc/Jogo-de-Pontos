@@ -1,15 +1,136 @@
-/* Tech PROVISÓRIO: só cores, para provar a troca. O visual sai da etapa 4.
-   O que não estiver aqui vem do Cassino, inclusive as misturas e as fontes. */
+/* Tech: chapas escuras e lisas; o brilho fica no tabuleiro. Cores repetidas em tech.js.
+   Além das variáveis, este arquivo ajusta forma e movimento, sempre sob [data-tema="tech"]. */
+
+@font-face {
+  font-family: "Tektur";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../../assets/fonts/tektur-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geologica";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../assets/fonts/geologica-latin.woff2") format("woff2");
+}
 
 :root[data-tema="tech"] {
-  --chao: #07090F;
-  --trama: #1F5A6B;
-  --destaque: #3FD8E8;
-  --pontos: #FFB03A;
-  --multiplicador: #FF7A66;
-  --painel-cor: #0F1622;
-  --texto: #DCE8EE;
+  --chao: #06071A;          /* noite */
+  --trama: #46548C;         /* aço azulado: linhas e botões secundários */
+  --destaque: #56DCEB;      /* ciano: títulos e ação */
+  --pontos: #FFB020;        /* âmbar: só pontuação */
+  --multiplicador: #A68CFF; /* violeta: curinga */
+  --painel-cor: #0D1023;    /* chapa */
+  --texto: #E6EBFA;         /* gelo */
+
+  --chao-escuro: rgb(6 7 26 / 0.78);
+  --linha: color-mix(in oklab, var(--trama) 62%, var(--painel-cor));
+
+  --fonte-display: "Tektur", "Geologica", system-ui, sans-serif;
+  --fonte-texto: "Geologica", system-ui, sans-serif;
+  --fonte-numeros: var(--fonte-texto);
 
   --estampa: none;
   --estampa-tamanho: auto;
+
+  --raio-celula: 9px;
+  --toque: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Mola sem quique, em transição: se for interrompida, volta de onde está. */
+  --mola: linear(0, 0.191 10%, 0.475 20%, 0.692 30%, 0.829 40%, 0.908 50%, 0.952 60%, 0.976 70%, 0.988 80%, 0.995 90%, 1);
+}
+
+/* ---------- Letras ---------- */
+
+[data-tema="tech"] :is(.marca, .livro-titulo, .historico-titulo) { font-weight: 600; letter-spacing: -0.01em; }
+[data-tema="tech"] .marca { color: var(--texto); }
+[data-tema="tech"] .botao-girar { font-weight: 700; }
+[data-tema="tech"] :is(.placar-valor, .placar-mult, .voo-pontos, .historico-total strong, .placar-total strong) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* O número tem a cor do símbolo sobre o qual surge: a plaquinha o separa dele. */
+[data-tema="tech"] .voo-pontos {
+  padding: 0.12em 0.24em;
+  background: rgb(13 16 35 / 0.9);
+  border-radius: 7px;
+  -webkit-text-stroke: 0;
+}
+
+/* ---------- Chapas ---------- */
+
+[data-tema="tech"] :is(.painel-placar, .livro, .historico) { border: 1px solid var(--linha); border-radius: 12px; }
+[data-tema="tech"] :is(.contador, .botao-tema, .abre-paineis button, .painel-fechar) { border-radius: 8px; }
+[data-tema="tech"] .contador { border: 1px solid var(--linha); }
+[data-tema="tech"] .contador strong { color: var(--texto); }
+[data-tema="tech"] :is(.faixa, .rodape p) { border-radius: 6px; }
+
+[data-tema="tech"] .botao-girar { border-radius: 10px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 10px 22px -8px rgb(0 0 0 / 0.6); }
+
+/* O tabuleiro é o chip: moldura de metal e pinos dos lados, um grupo por linha da grade. */
+[data-tema="tech"] .medalhao {
+  border-color: var(--linha);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5), var(--sombra-painel);
+}
+[data-tema="tech"] .medalhao::before,
+[data-tema="tech"] .medalhao::after {
+  content: "";
+  position: absolute;
+  inset-block: 26px;
+  width: 6px;
+  background: linear-gradient(var(--trama) 38%, transparent 0) 0 0 / 100% 14px round;
+}
+[data-tema="tech"] .medalhao::before { right: calc(100% + 3px); border-radius: 2px 0 0 2px; }
+[data-tema="tech"] .medalhao::after { left: calc(100% + 3px); border-radius: 0 2px 2px 0; }
+[data-tema="tech"] .neon-moldura rect { rx: 12.5px; }
+[data-tema="tech"] .fio-coral rect { rx: 5px; }
+
+/* Peças em HTML, quando não há WebGL. */
+[data-tema="tech"] .celula {
+  background: linear-gradient(145deg, #1C2446, #0E1228 55%, #090B1A);
+  box-shadow: inset 0 0 0 1px rgb(150 168 215 / 0.35);
+}
+[data-tema="tech"] .celula.vazia::before { background: none; border: 2px solid rgb(150 168 215 / 0.4); border-radius: 50%; }
+[data-tema="tech"] .celula .motivo { filter: drop-shadow(0 0 4px var(--cor-do-simbolo)); }
+
+/* ---------- Interação ---------- */
+
+/* O botão afunda na hora e volta macio. */
+[data-tema="tech"] :is(.botao-girar, .botao-tema, .abre-paineis button, .painel-fechar) {
+  transition: transform 220ms var(--toque), background-color 160ms ease;
+}
+[data-tema="tech"] :is(.botao-girar, .botao-tema, .abre-paineis button, .painel-fechar):active {
+  transform: scale(0.97);
+  transition-duration: 50ms;
+}
+
+/* Apontar um símbolo suaviza os outros na tabela, como já acontece na grade. */
+[data-tema="tech"] :is(.tabela tbody tr, .linha-curinga) > * { transition: opacity 160ms ease; }
+[data-tema="tech"] .tabela:has(.apontada) :is(tbody tr, .linha-curinga):not(.apontada) > * { opacity: 0.8; } /* abaixo disso o texto perde 4,5:1 */
+
+@media (max-width: 900px), (max-width: 1000px) and (max-height: 500px) {
+  [data-tema="tech"] :is(.livro, .historico) { transition: transform 300ms var(--mola), visibility 0s 300ms; }
+  [data-tema="tech"] :is(.livro, .historico).aberto { transition: transform 460ms var(--mola), visibility 0s; }
+
+  /* As linhas chegam em sequência curta, logo atrás do painel. */
+  [data-tema="tech"] :is(.livro tbody tr, .faixa) { opacity: 0; translate: 0 10px; }
+  [data-tema="tech"] .aberto :is(tbody tr, .faixa) {
+    opacity: 1;
+    translate: none;
+    transition: opacity 200ms ease var(--vez, 0ms), translate 320ms var(--mola) var(--vez, 0ms), background-color 180ms;
+  }
+  [data-tema="tech"] :is(tbody tr, .faixa):nth-child(2) { --vez: 25ms; }
+  [data-tema="tech"] :is(tbody tr, .faixa):nth-child(3) { --vez: 50ms; }
+  [data-tema="tech"] :is(tbody tr, .faixa):nth-child(4) { --vez: 75ms; }
+  [data-tema="tech"] :is(tbody tr, .faixa):nth-child(5) { --vez: 100ms; }
+  [data-tema="tech"] :is(tbody tr, .faixa):nth-child(6) { --vez: 125ms; }
+  [data-tema="tech"] :is(tbody tr, .faixa):nth-child(7) { --vez: 150ms; }
+  [data-tema="tech"] :is(tbody tr, .faixa):nth-child(n + 8) { --vez: 175ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tema="tech"] :is(.livro tbody tr, .faixa) { translate: none; }
 }

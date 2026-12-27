@@ -24,6 +24,9 @@ export default function BotaoTema() {
             <span key={id} className={id === escolhido ? 'ativo' : undefined}>{TEMAS[id].nome}</span>
           ))}
         </span>
+        <svg className="botao-tema-icone" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         <span className="visualmente-oculto">Trocar para {TEMAS[proximo].nome}</span>
       </button>
       <span className="visualmente-oculto" role="status">{aviso}</span>

@@ -14,6 +14,34 @@ O jogo está ganhando a troca entre os temas Cassino e Tech. **Leia `planejament
 
 `ref/` guarda referências visuais do Matheus, fora do Git. É só consulta: nada do jogo importa dela.
 
+### Situação em 27/12/2026 (pausa do Matheus)
+
+Atualize esta seção ao retomar e ao fim de cada etapa.
+
+**Feito**
+- Etapa 1: projeto em Vite e regras testadas contra o `funcoes.py`.
+- Etapa 2: Cassino em React, igual ao original. `js/`, `css/` e `vendor/` só existem na `main`.
+- Etapa 3: botão de tema, com a escolha salva no navegador.
+- Etapa 4: amostra jogável do Tech (fundo Lightfall, símbolos elétricos em movimento, chips 3D, fontes e painéis mais fluidos). Passou na revisão técnica.
+
+**Falta**
+- **O Matheus aprovar o visual do Tech.** Não comece a etapa 5 antes disso.
+- Etapa 5: título que se decodifica (`DecryptedText`), dígitos que giram no placar (feitos por nós), borda elétrica no Girar (`ElectricBorder`, só no giro e ao apontar ou focar) e efeito novo da rodada rara.
+- Etapa 6: acabamento, `README.md`, `DESIGN.md` e `PRODUCT.md`. Os três ainda descrevem a versão antiga: sem build, abrindo com dois cliques e só com o Cassino.
+
+**Perguntas para o Matheus**
+- O movimento dos símbolos está na medida? O fundo distrai durante o jogo?
+- Diamante (branco) e Espadas (cinza-azulado) ficam parecidos quando apagados: mudar uma das cores?
+- Gostou da fonte do título e do botão Girar?
+- No fim, a versão tech substitui o site atual na Vercel ou continua como prévia?
+
+**Dúvidas técnicas**
+- Quadros isolados de cerca de 200 ms na primeira rodada em 1440x900, nos dois temas. Causa desconhecida.
+- Não testado: celular de verdade (fluidez, bateria e aquecimento), Safari, Firefox, leitor de tela e a prévia na Vercel.
+- O repositório é público e inclui o código do Lightfall. Entendemos como uso dentro do jogo, que a licença permite, mas ninguém com formação jurídica conferiu.
+
+**Como o trabalho estava dividido:** uma sessão planeja, revisa e conversa com o Matheus; outra executa. Elas trocam mensagens, e os relatórios ficam em `.tmp-revisor/relatorio-etapa-N.md`, fora do Git. Ao fim de cada etapa, o Matheus quer receber nome e descrição do commit.
+
 ## Comandos
 
 Não há linter.
@@ -54,17 +82,19 @@ Os testes cobrem a lógica; interface e animação se conferem no navegador. Par
 - A grade em HTML (`estado.celulas`) sempre existe. Ela recebe mouse e leitores de tela e é o plano B sem WebGL.
 - `src/jogo/tabuleiro3d.js` desenha as peças por cima, alinhadas às células. O three.js vem em um arquivo separado, e o jogo já funciona enquanto ele carrega. Fica em `relevo`, que é `null` até carregar (só entra com a fase `parado`), sem WebGL ou depois de perder o contexto. Código em `motor.js` sempre trata os dois casos.
 - `relevo.sortear()` e `sortearNoHtml()` devolvem uma linha do tempo com os rótulos `parada0` a `parada5`, usados para o tranco de cada coluna.
-- O tabuleiro 3D só redesenha quando marcado como sujo: tweens que mexem nas peças precisam de `onUpdate: marcarSujo`.
+- O tabuleiro 3D só redesenha quando marcado como sujo: tweens que mexem nas peças precisam de `onUpdate: marcarSujo`. Exceção: num tema com `pecas3d.eletricidade` (o Tech), os traços dos símbolos se movem sempre (`src/jogo/eletricidade.js`). Com o resto parado, `desenhar()` cola uma foto das peças e redesenha só os traços.
 
 **`src/jogo/efeitos.js`** cuida de tranco, voos até o placar, onda sem WebGL e neon. Os voos recebem origem e destino como funções, para serem medidos na hora e corrigidos se a tela mudar de tamanho no meio.
 
 **Movimento reduzido** (`prefers-reduced-motion`) é um caminho próprio em `motor.js`, `efeitos.js` e no CSS: o resultado aparece direto, e só cor e opacidade mudam.
 
 **Temas ficam em `src/temas/`, fora do estado do jogo.** O contrato está no comentário do topo de `src/temas/index.js`. Cada tema tem dois arquivos:
-- `<tema>.css`: cores, fontes e fundo da página, em variáveis com nome por papel (`--destaque` para títulos, bordas e ação; `--pontos` só para pontuação). `src/estilos/estilo.css` não tem cor de tema.
+- `<tema>.css`: cores, fontes e fundo da página, em variáveis com nome por papel (`--destaque` para títulos, bordas e ação; `--pontos` só para pontuação). `tech.css` também ajusta forma e movimento, sempre sob `[data-tema="tech"]`. `src/estilos/estilo.css` não tem cor de tema.
 - `<tema>.js`: símbolos em SVG e peças 3D, com cores concretas, porque `var()` não funciona no canvas. Só o Cassino vem com a página; os outros são baixados quando escolhidos.
 
 A troca passa por `src/temas/controle.js`, mas quem decide a hora é o motor: `trocarTema()` prepara as texturas e espera a fase `parado`. Componentes que leem o tema com `useTema()` redesenham na troca, então use-o só nos que não têm partes mudadas pelo motor. O script no `index.html` marca o tema salvo antes da primeira pintura.
+
+**`src/react-bits/`** guarda código do React Bits, com licença própria (MIT + Commons Clause): pode ser usado no jogo, mas não redistribuído como componente. Mantenha o `LICENSE.md` junto.
 
 **Celular é a mesma página.** Em telas pequenas, as seções Tabela e Rodadas viram painéis que sobem (`src/jogo/paineis.js`).
 

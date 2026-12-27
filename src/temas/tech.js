@@ -1,24 +1,39 @@
-// Tema Tech PROVISÓRIO: só cores, para provar a troca. Usa os desenhos do Cassino.
-// O visual (símbolos, peças e Fundo) sai da etapa 4 de planejamento-tech.md.
-import { faceTufada } from './faceTufada.js';
-import { motivosDoTapete } from './motivosDoTapete.js';
+// Tema Tech: o tabuleiro é um chip encapsulado e os símbolos são trilhas acesas.
+// Âmbar é só pontuação (aro de quem pontuou, valores e placar) e ciano é da interface:
+// nenhum símbolo usa os dois. Mesmas cores de tech.css.
+import { lazy } from 'react';
+import { MARGEM_DO_CHIP, faceDeChip } from './faceDeChip.js';
+import { CAMINHOS, trilhasApagadas, trilhasDeCircuito } from './trilhasDeCircuito.js';
 
-const CORES = {
-  petroleoClaro: '#5FA8B8',
-  ouro: '#3FD8E8',
-  coral: '#FF7A66',
-  marinho: '#0F1622',
-  creme: '#DCE8EE',
+const CORES_DOS_SIMBOLOS = {
+  A: '#F4F8FF', // branco
+  B: '#E667FF', // magenta
+  C: '#C8F53C', // limão
+  D: '#4C8DFF', // azul
+  E: '#1FE3B4', // turquesa
+  F: '#FF4D5A', // vermelho
+  G: '#9DAECF', // aço
+  H: '#FF85BE', // rosa
+  I: '#48DB4C', // verde
+  '#': '#A68CFF', // violeta, o mesmo de --multiplicador
 };
 
 export default {
   id: 'tech',
   nome: 'Tech',
-  simbolos: motivosDoTapete(CORES),
-  coresDosSimbolos: null,
+  simbolos: trilhasDeCircuito(CORES_DOS_SIMBOLOS),
+  coresDosSimbolos: CORES_DOS_SIMBOLOS,
   pecas3d: {
-    aros: { repouso: '#1B3A4A', pontuou: '#FFB03A', curinga: '#FF7A66', isolada: '#DCE8EE' },
-    desenharFace: faceTufada({ centro: '#172838', borda: '#101A28', losango: '#2A6472', fioClaro: 'rgba(220, 232, 238, 0.05)' }),
+    aros: { repouso: '#2C3763', pontuou: '#FFB020', curinga: '#A68CFF', isolada: '#E6EBFA' },
+    desenharFace: faceDeChip,
+    metal: true,
+    // Valores do ElectricLogo que o Matheus escolheu (ver src/jogo/eletricidade.js).
+    eletricidade: {
+      caminhos: CAMINHOS,
+      trilhas: trilhasApagadas(CORES_DOS_SIMBOLOS),
+      margem: MARGEM_DO_CHIP,
+      fios: 3, ondulacao: 0.55, estalo: 1, arcos: 1.2, velocidade: 2, espessura: 1.8, tremor: 0.5, brilho: 1,
+    },
   },
-  Fundo: null,
+  Fundo: lazy(() => import('./FundoTech.jsx')),
 };
