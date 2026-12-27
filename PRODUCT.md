@@ -8,7 +8,7 @@ web
 
 ## Tecnologias
 
-HTML, CSS e JavaScript puros, estáticos. Sem framework e sem etapa de build. Abre com dois cliques em `index.html` e roda no GitHub Pages. (Confirmado pelo usuário.) GSAP e three.js ficam copiados em `vendor/`, sem CDN.
+HTML, CSS e JavaScript puros, estáticos. Sem framework e sem etapa de build. Abre com dois cliques em `index.html` e fica hospedado na Vercel (jogodepontos.vercel.app). (Confirmado pelo usuário.) GSAP e three.js ficam copiados em `vendor/`, sem CDN.
 
 ## Usuários
 
