@@ -4,59 +4,72 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## O projeto
 
-Jogo de sorteio em grade 5x6, 10 rodadas, em HTML/CSS/JavaScript puros (hospedado na Vercel). É um port do jogo de terminal em Python (`main.py`, `funcoes.py`), que continua no repositório como **referência das regras**.
+Jogo de sorteio em grade 5x6, 10 rodadas, em React com Vite (hospedado na Vercel). É um port do jogo de terminal em Python (`main.py`, `funcoes.py`), que continua no repositório como **referência das regras**.
 
 Código, comentários, documentos e textos da interface são em português do Brasil. Mantenha assim, inclusive nos nomes de funções e variáveis.
 
+## Versão tech em andamento (branch `version-tech`)
+
+O jogo está ganhando a troca entre os temas Cassino e Tech. **Leia `planejamento-tech.md` antes de mexer**: ele traz as decisões, as etapas e a situação atual. A versão anterior, em JavaScript puro e que abre por `file://`, continua na `main`.
+
+`ref/` guarda referências visuais do Matheus, fora do Git. É só consulta: nada do jogo importa dela.
+
 ## Comandos
 
-Não há build, gerenciador de pacotes, linter nem testes automatizados.
+Não há linter.
 
 ```bash
-# Jogar: abrir index.html direto (file://) ou servir a pasta
-python -m http.server 8000
-
-# Versão original, no terminal
-python main.py
-
-# Conferir a sintaxe de um script
-node --check js/jogo.js
-
-# Conferir a pontuação de uma grade sem navegador (este exemplo dá 140)
-node -e "const s=require('fs').readFileSync('js/regras.js','utf8');console.log(new Function('g',s+';return calcularPontuacaoRodada(contarOcorrencias(g)).total')(process.argv.slice(1)))" CCCCCC EEEEE# "#AABBD"
+npm install
+npm run dev       # http://localhost:5173/
+npm test          # Vitest, só em src/
+npx vitest run src/jogo/regras.test.js   # um arquivo
+npx vitest run -t "mesmo total"          # um teste, pelo nome
+npm run build     # sai em dist/
+npm run casos     # refaz src/jogo/regras.casos.json; rode se funcoes.py mudar (usa Python)
+python main.py    # versão original, no terminal
 ```
 
-`testes/chanceString.py` é só uma simulação da chance de cada símbolo, não uma suíte de testes. `testes/` e `plano.md` estão no `.gitignore` apesar de terem arquivos versionados: arquivos novos em `testes/` não aparecem no `git status`.
+Os testes cobrem a lógica; interface e animação se conferem no navegador. Para forçar resultados, use `?grade=`, que só existe em desenvolvimento: 30 símbolos por grade, linha por linha, de `A` a `I` ou `*` (curinga). Várias grades, separadas por vírgula, valem uma por rodada. Exemplo de rodada rara: `/?grade=AAAAAAA***BBCCDDEEFFGGHHIIBCDE`. O `plano.md` lista os casos e tamanhos de tela que valem conferir.
 
-A verificação é feita no navegador. Para forçar um resultado, troque o sorteio no console, sem mexer no código: `gerarMatriz = () => [...]` (5 linhas de 6 letras de `A` a `I` ou `#`). O `plano.md` lista os casos e tamanhos de tela que valem conferir.
+`testes/chanceString.py` é só uma simulação da chance de cada símbolo, não uma suíte de testes. `testes/` e `plano.md` estão no `.gitignore` apesar de terem arquivos versionados: arquivos novos em `testes/` não aparecem no `git status`.
 
 ## Restrições
 
 - **Não faça commit nem push.** O Matheus faz os commits.
-- **Precisa funcionar por `file://`, offline.** Por isso não há módulos ES nem CDN: os arquivos de `js/` são scripts clássicos com `defer`, que compartilham o escopo global. A ordem no `index.html` importa, e nomes no topo de um arquivo não podem se repetir em outro. `three.min.js` e `tabuleiro3d.js` vêm depois de `jogo.js` de propósito: o jogo já funciona com a grade em HTML enquanto o 3D carrega. `tabuleiro3d.js` usa funções de `jogo.js`, e `jogo.js` só o chama no `DOMContentLoaded`.
-- **`js/regras.js` deve dar o mesmo resultado que `funcoes.py`.** A tabela de multiplicadores existe nos dois; em Python, o índice 0 de cada lista é o contador de ocorrências.
-- **`vendor/` não se edita.** O `three.min.js` contém só as classes usadas hoje: usar outra classe do three.js exige gerar o pacote de novo, conforme `vendor/LEIAME.md`.
-- **Decisões de produto estão em `PRODUCT.md` e as visuais em `DESIGN.md`.** Consulte antes de mudar a interface e atualize-os quando o comportamento mudar. As que mais pesam: só as seis cores da paleta e misturas entre elas; neon apenas no tabuleiro, em rodada rara ou recorde de total; sem som, sem mecânica de aposta e sem "quase ganhou".
+- **`src/jogo/regras.js` deve dar o mesmo resultado que `funcoes.py`.** A tabela de multiplicadores existe nos dois; em Python, o índice 0 de cada lista é o contador de ocorrências. Compare em centavos: a última casa binária pode diferir.
+- **Fontes e imagens são locais, em `assets/`.** Nada de CDN.
+- **Decisões de produto estão em `PRODUCT.md` e as visuais em `DESIGN.md`.** Consulte antes de mudar a interface e atualize-os quando o comportamento mudar. As que mais pesam: no tema Cassino, só as seis cores da paleta e misturas entre elas; neon apenas no tabuleiro, em rodada rara ou recorde de total; sem som, sem mecânica de aposta e sem "quase ganhou".
 
 ## Arquitetura
 
-**O resultado vem antes da animação.** `girar()`, em `js/jogo.js`, sorteia a grade, calcula os pontos e salva os recordes no clique. O resto só mostra o que já foi decidido. `estado.fase` (`parado` → `girando` → `resolvendo`) descreve apenas a animação em curso.
+**O motor fica fora do React.** O React monta a página uma vez; daí em diante, `iniciarMotor()` (`src/jogo/motor.js`) é dono de células, placar, tabela e histórico, e mexe neles direto pelo DOM. É de propósito: `girar()` conclui a animação com `progress(1)` e lê o estado logo em seguida, o que falharia com `useState`. Não passe para esses componentes nada que mude durante o jogo.
+
+`iniciarMotor()` devolve `destruir()`, que o StrictMode e a recarga em desenvolvimento usam. Todo ouvinte, tween ou recurso WebGL novo precisa ser encerrado ali: ouvintes recebem o `signal` do motor.
+
+**O resultado vem antes da animação.** `girar()`, em `src/jogo/motor.js`, sorteia a grade, calcula os pontos e salva os recordes no clique. O resto só mostra o que já foi decidido. `estado.fase` (`parado` → `girando` → `resolvendo`) descreve apenas a animação em curso.
 
 **Cada etapa da rodada é uma linha do tempo GSAP**, guardada em `regencia`: primeiro o giro, depois a de `resolverRodada()`. O botão acelera o giro com `timeScale(6)` e pula a contagem com `progress(1)`. Por isso todo efeito novo deve entrar na linha do tempo recebida (`tl`), nunca em `setTimeout` ou tween solto, e precisa deixar a tela correta quando é pulado. Nada na tela pode revelar o total ou um recorde antes de o placar chegar lá.
 
 **Há dois tabuleiros, e os dois precisam funcionar:**
 - A grade em HTML (`estado.celulas`) sempre existe. Ela recebe mouse e leitores de tela e é o plano B sem WebGL.
-- `js/tabuleiro3d.js` desenha as peças por cima, alinhadas às células. Fica em `relevo`, que é `null` até carregar (só entra com a fase `parado`), sem WebGL ou depois de perder o contexto. Código em `jogo.js` sempre trata os dois casos.
+- `src/jogo/tabuleiro3d.js` desenha as peças por cima, alinhadas às células. O three.js vem em um arquivo separado, e o jogo já funciona enquanto ele carrega. Fica em `relevo`, que é `null` até carregar (só entra com a fase `parado`), sem WebGL ou depois de perder o contexto. Código em `motor.js` sempre trata os dois casos.
 - `relevo.sortear()` e `sortearNoHtml()` devolvem uma linha do tempo com os rótulos `parada0` a `parada5`, usados para o tranco de cada coluna.
 - O tabuleiro 3D só redesenha quando marcado como sujo: tweens que mexem nas peças precisam de `onUpdate: marcarSujo`.
 
-**`js/efeitos.js`** cuida de tranco, voos até o placar, onda sem WebGL e neon. Os voos recebem origem e destino como funções, para serem medidos na hora e corrigidos se a tela mudar de tamanho no meio.
+**`src/jogo/efeitos.js`** cuida de tranco, voos até o placar, onda sem WebGL e neon. Os voos recebem origem e destino como funções, para serem medidos na hora e corrigidos se a tela mudar de tamanho no meio.
 
-**Movimento reduzido** (`prefers-reduced-motion`) é um caminho próprio em `jogo.js`, `efeitos.js` e no CSS: o resultado aparece direto, e só cor e opacidade mudam.
+**Movimento reduzido** (`prefers-reduced-motion`) é um caminho próprio em `motor.js`, `efeitos.js` e no CSS: o resultado aparece direto, e só cor e opacidade mudam.
 
-**Celular é a mesma página.** Em telas pequenas, as seções Tabela e Rodadas viram painéis que sobem (`js/paineis.js`).
+**Temas ficam em `src/temas/`, fora do estado do jogo.** O contrato está no comentário do topo de `src/temas/index.js`. Cada tema tem dois arquivos:
+- `<tema>.css`: cores, fontes e fundo da página, em variáveis com nome por papel (`--destaque` para títulos, bordas e ação; `--pontos` só para pontuação). `src/estilos/estilo.css` não tem cor de tema.
+- `<tema>.js`: símbolos em SVG e peças 3D, com cores concretas, porque `var()` não funciona no canvas. Só o Cassino vem com a página; os outros são baixados quando escolhidos.
+
+A troca passa por `src/temas/controle.js`, mas quem decide a hora é o motor: `trocarTema()` prepara as texturas e espera a fase `parado`. Componentes que leem o tema com `useTema()` redesenham na troca, então use-o só nos que não têm partes mudadas pelo motor. O script no `index.html` marca o tema salvo antes da primeira pintura.
+
+**Celular é a mesma página.** Em telas pequenas, as seções Tabela e Rodadas viram painéis que sobem (`src/jogo/paineis.js`).
 
 Valores repetidos que precisam mudar juntos:
-- Paleta: `:root` em `css/estilo.css`, `FIO` em `js/simbolos.js`, `FIO_3D` em `js/tabuleiro3d.js` e `DESIGN.md`.
-- Media query de celular, `(max-width: 900px), (max-width: 1000px) and (max-height: 500px)`: `css/estilo.css` e `js/paineis.js`.
-- Marca de 1.050 pontos da rodada rara: `PONTOS_RODADA_RARA` em `js/jogo.js`, `DESIGN.md` e `PRODUCT.md`.
+- Paleta de cada tema: `src/temas/<tema>.css`, `src/temas/<tema>.js` e `DESIGN.md`.
+- `theme-color` e chave do tema salvo: `index.html` e `src/temas/` (um teste confere).
+- Media query de celular, `(max-width: 900px), (max-width: 1000px) and (max-height: 500px)`: `src/estilos/estilo.css` e `src/jogo/paineis.js`.
+- Marca de 1.050 pontos da rodada rara: `PONTOS_RODADA_RARA` em `src/jogo/motor.js`, `DESIGN.md` e `PRODUCT.md`.

@@ -7,3 +7,6 @@
 /.tmp-revisor
 /.impeccable
 /plano.md
+/node_modules
+/dist
+/ref

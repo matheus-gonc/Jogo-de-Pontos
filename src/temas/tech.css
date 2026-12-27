@@ -1,0 +1,15 @@
+/* Tech PROVISÓRIO: só cores, para provar a troca. O visual sai da etapa 4.
+   O que não estiver aqui vem do Cassino, inclusive as misturas e as fontes. */
+
+:root[data-tema="tech"] {
+  --chao: #07090F;
+  --trama: #1F5A6B;
+  --destaque: #3FD8E8;
+  --pontos: #FFB03A;
+  --multiplicador: #FF7A66;
+  --painel-cor: #0F1622;
+  --texto: #DCE8EE;
+
+  --estampa: none;
+  --estampa-tamanho: auto;
+}

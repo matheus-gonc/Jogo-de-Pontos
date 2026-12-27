@@ -8,7 +8,7 @@ let armazenamentoFalhou = false;
 
 // Os pontos têm no máximo duas casas; arredondar evita que um empate vire
 // "recorde" por erro de ponto flutuante.
-function emCentavos(valor) {
+export function emCentavos(valor) {
   return Math.round(valor * 100) / 100;
 }
 
@@ -16,7 +16,7 @@ function recordeValido(valor) {
   return typeof valor === 'number' && Number.isFinite(valor) && valor > 0 ? valor : null;
 }
 
-function lerRecordes() {
+export function lerRecordes() {
   if (armazenamentoFalhou) return { ...recordesNaMemoria };
   let texto;
   try {
@@ -34,13 +34,13 @@ function lerRecordes() {
 }
 
 // Até completar um jogo com pontos, os recordes são guardados em silêncio.
-function ehPrimeiroJogo() {
+export function ehPrimeiroJogo() {
   return lerRecordes().total === null;
 }
 
 // Guarda o valor se ele for o maior. Devolve true só quando superou um recorde
 // que já existia: o primeiro valor é salvo sem comemoração.
-function registrarRecorde(tipo, pontos) {
+export function registrarRecorde(tipo, pontos) {
   const valor = emCentavos(pontos);
   const recordes = lerRecordes();
   const anterior = recordes[tipo];
